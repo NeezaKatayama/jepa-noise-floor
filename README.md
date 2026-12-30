@@ -25,6 +25,12 @@ Remove or rename the included `b?.jsonl`, `c?.jsonl` and `d?.jsonl` before a ful
 
 The argument `0` or `1` selects half of the runs, so that two processes can share the work.
 
+## Appendix A — touch ablation
+
+Run `python touch_ablation.py > replication.jsonl` to retrain all 20 models for the paired comparison. The archived results are in `touch_ablation.jsonl`. The script uses the original World B training and probe code. Masking sets the last input to zero after rendering in both training and evaluation, preserving the random draws. The ten unmasked controls repeat existing conditions.
+
+At latent dimension 16 and noise scale 0.5, raising the SIGReg weight from 1 to 10 reduced mean contact error from 0.0571 to 0.0087 with touch. Without touch, the means were 0.1007 and 0.1043. These descriptive results cover five seeds. Eight controls matched the published errors exactly and two differed by one frame out of 40,000. The additional runs used Python 3.13, PyTorch 2.16.0, NumPy 2.2.4 and SciPy 1.16.0 on Apple silicon.
+
 ## Files
 
 - `floor.py`: the error floor
@@ -36,4 +42,4 @@ SIGReg here is a compact reimplementation, not the reference code.
 
 ## Use of generative AI
 
-The author reports that Claude (Anthropic) was used only to translate the original manuscript into English. The earlier statement attributing the study code to Claude was incorrect. Codex assisted with subsequent revisions to the manuscript and this README.
+The author reports that Claude (Anthropic) was used only to translate the original manuscript into English. The earlier statement attributing the study code to Claude was incorrect. Codex assisted with subsequent revisions to the manuscript and this README and wrote and ran the additional Appendix A experiment using the existing training code.
