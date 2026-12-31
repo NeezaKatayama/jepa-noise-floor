@@ -1,0 +1,22 @@
+\subsection{A fixed readout at twice the training horizon}
+With the same step-nine readout kept fixed for each model, the one-step JEPA made 8,587 mistakes after twenty actions. The JEPA trained through ten predictions made 1,848 on the same 80,000 trajectories. Its error was lower in every seed. The paired reduction was 8.424 percentage points (95\% interval $[7.651,9.216]$).
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.98\linewidth]{figures/transfer.pdf}
+\caption{Contact error with a fixed classifier at three horizons on the same independent episodes. Bars show pointwise 95\% seed bootstrap intervals. Both panels use the same axes. In B the touch coordinate is zero throughout training and testing.}
+\label{fig:twenty}
+\end{figure}
+
+\paragraph{Separating initial accuracy from error growth.}
+The two models already differed at step nine. Let $e_{s,m}(H)$ be the percentage of errors at horizon $H$ for seed $s$ and training condition $m$, using its fixed step-nine classifier. On the independent long trajectories we compute
+\begin{equation}\label{eq:growth}
+ G_s=\big[e_{s,\mathrm{one}}(20)-e_{s,\mathrm{one}}(9)\big]
+     -\big[e_{s,\mathrm{roll}}(20)-e_{s,\mathrm{roll}}(9)\big].
+\end{equation}
+This contrast subtracts the step-nine advantage from the step-twenty advantage on the same trajectories. The step-nine rates here and in Table~\ref{tab:primary} differ slightly because the test sets are independent.
+
+Mean error rose by 7.711 points after one-step training and by 0.561 points after unrolled training. The average of $G_s$ was 7.150 points $[6.451,7.866]$, positive in every seed. This exploratory contrast uses the same episodes at both horizons. Contact itself became more common, from 30.63\% to 38.73\%. The contrast measures transfer under this change in task distribution.
+
+Refitting at each horizon preserved the advantage of unrolling (Appendix~\ref{app:readout}).
+
+\input{horizons}

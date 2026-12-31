@@ -2,7 +2,21 @@
 
 JEPAワールドモデルの潜在空間における長期接触予測の頑健性
 
-Yoshito Katayama (2026) · [Read v15](extension/v15/main.pdf) · [Zenodo v15](https://doi.org/10.5281/zenodo.25839699) · [Reproduction guide](extension/v15/README.md)
+Yoshito Katayama (2026) · [Read v16](extension/v16/main.pdf) · [Zenodo v16](https://doi.org/10.5281/zenodo.25840657) · [Reproduction guide](extension/v16/README.md)
+
+## Version 16
+
+This 15-page edition returns to the crossed Push-T experiment, action selection and one-dimensional study in [v13](extension/v13/main.pdf). It defines three comparisons explicitly and adds an analysis of initial goal overlap. The [matched RGB and mask experiments](extension/v15/main.pdf) provide context for how far the result generalizes.
+
+**Does the advantage survive transition replacement?** With palette masks and geometric features, eight-control contact error fell from **22.45% to 18.33%** when both replacement transitions used observed inputs. All five matched seeds favored the unrolled encoder across all three refit regimes.
+
+**Which pushes account for the difference?** Choosing by predicted coverage instead of contact raised mean endpoint overlap by **4.56 percentage points** on the same 300 starts. The 121 starts with some initial overlap accounted for 3.97 points of this difference. The remaining 179 starts accounted for 0.59 points. This exploratory breakdown uses the original choices. None of the learned planners solved standard placement.
+
+**How fast does the decision degrade?** On the independent one-dimensional trajectories, fixed-readout error grew by 7.71 points from step nine to step twenty after one-step training and 0.56 points after unrolled training. The difference in growth was positive in every paired seed.
+
+[Paired analysis](extension/v16/paired16.py) · [Initial-overlap results](extension/v16/overlap16.csv) · [Study scope](extension/v16/plan16.md) · [Research record](extension/v16/research-record.md)
+
+[Read v15](extension/v15/main.pdf) · [Zenodo v15](https://doi.org/10.5281/zenodo.25839699) · [Reproduction guide](extension/v15/README.md)
 
 ## Version 15
 

@@ -1,0 +1,25 @@
+\section{One-dimensional contact forecasts}
+\subsection{Training on predicted states improves nine-step forecasts}
+On the original test set, replacing one-step training with ten-step unrolling reduced contact error from 3.030\% to 1.701\%. Providing ten observed inputs also gave the model ten targets per update, yet its error remained 2.835\%. The unrolled predictor outperformed both controls in every seed (Table~\ref{tab:primary}).
+
+\begin{table}[htbp]\centering\small
+\caption{Contact after nine actions. All JEPA models forecast freely from the same initial observations on 80,000 cases. SD describes variation across training seeds in percentage points.}
+\label{tab:primary}
+\begin{tabular}{lrrr}\toprule
+Training condition & Mistakes & Error (\%) & SD (pp)\\\midrule
+One step &2,424&3.030&0.452\\
+Ten observed inputs &2,268&2.835&0.351\\
+Ten predicted transitions &1,361&1.701&0.240\\
+Observed inputs, detached &2,652&3.315&0.484\\
+Predicted inputs, detached &1,499&1.874&0.199\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Feedback and temporal gradients}
+With intermediate inputs detached, replacing observations with predictions reduced error by 1.441 points. Restoring temporal gradients in the unrolled model reduced it by a further 0.173 points. These conditional changes depend on the order of interventions. Table~\ref{tab:mechanism} reports their paired uncertainty.
+
+\begin{table}[htbp]\centering\small
+\caption{Nine-step error reductions from paired training interventions, in percentage points. Each row compares the first condition with the second. Positive values favor the second.}
+\label{tab:mechanism}
+\input{pairedtable}
+\end{table}

@@ -1,0 +1,30 @@
+\section{Discussion}
+\paragraph{What transfers through the encoder?}
+Only the encoder retains learned parameters when we replace the transition and refit the classifier. The difference in Table~\ref{tab:refit} therefore survives a change of predictor. A new transition could benefit from more informative features or simply from coordinates that are easier to fit. In one-dimensional pushing, much of the gain also survives stopping temporal gradients. Both findings are compatible with adaptation to predicted inputs during joint training.
+
+\paragraph{Dependence on the visual input.}
+The main Push-T encoder uses colors, centroids and moments. A \href{https://doi.org/10.5281/zenodo.25839699}{separate matched comparison} used the same architecture for three views of the same trajectories. With ten paired seeds, error after replacement fell from 36.80\% to 24.54\% on binary masks alone. On native RGB it changed from 42.23\% to 43.18\%, and on averaged RGB from 41.93\% to 41.04\%. Both RGB intervals included zero. This limits the evidence for transfer to settings where the model receives explicit object cues. The separate comparison changes the encoder architecture relative to the main experiment, so we do not pool the results.
+
+\paragraph{What the controller needs.}
+The contact classifier can identify an impending collision even when that collision removes a block from its goal. The initial-overlap analysis shows why a higher mean endpoint score can coexist with little progress from an empty goal. The coverage regressor also uses additional labels. None of the learned planners solved standard placement. The results concern a simulator with a fixed palette and a deterministic one-dimensional task. They do not establish performance on a physical robot.
+
+\section*{Data and code}
+The \href{https://doi.org/10.5281/zenodo.25840657}{reproducibility archive} contains the model checkpoints, episode counts, candidate outcomes, planning trials and scripts for the paired analyses. It documents the order of the follow-up tests.
+
+\clearpage
+\section*{Author contributions}
+Yoshito Katayama led the study and directed the revisions. He specified the recurrent supervised comparison, extended evaluation beyond the training horizon and requested the touch ablation and action-distribution audit. He focused the interpretation on two questions. Could adaptation to prediction errors explain the improvement, and could a more accurate contact forecast guide placement? These questions motivated the transition replacement and control tests.
+
+The author reports no external funding or conflicts of interest.
+
+\begingroup\small
+\bibliographystyle{unsrtnat}\bibliography{refs}
+\endgroup
+\clearpage
+\appendix
+\input{details}
+\input{earlier}
+\input{pilotdetails}
+\input{images}
+\input{visiondetails}
+\end{document}
