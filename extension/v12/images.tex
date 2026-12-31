@@ -1,0 +1,31 @@
+\section{Contact prediction and planning on Push-T}\label{app:expanded}
+\subsection{A separate test on images}
+A first pilot with a small RGB encoder and 560 training episodes found little difference in four-step contact error and zero planning successes (Appendix~\ref{app:first}). We ran a new study using a larger training set, palette-based visual features, a different encoder and longer planning horizon. We compare training conditions within this new study. Differences between the studies cannot be attributed to any single change.
+
+We generated 2,400 new episodes of 16 controls in \href{https://pypi.org/project/gym-pusht/0.1.8/}{gym-pusht 0.1.8}. Each command specifies an absolute pusher target and is repeated for four controls. The target is sampled near the block with probability 0.7 and uniformly otherwise. The collection policy uses simulator state, so the action sequence can itself convey information. The predictor receives a single RGB observation processed into spatial masks and moments, followed by the specified controls. The visual preprocessing uses the known simulator colors. It receives no simulator pose, velocity or collision flag.
+
+For each of five initializations we trained a one-step JEPA, a model trained on four observed transitions and a model unrolled for four transitions. They share training episodes, initialization, sampled windows and update count. The latter two differ in feedback. We fit contact classifiers separately at four and eight controls on 400 further episodes. The label is a pusher--block collision during the final control interval. A disjoint set of 400 episodes yields 5,200 four-step and 3,600 eight-step test windows. Unlike the fixed readout in the primary experiment, the eight-step classifier uses labels at that horizon.
+
+\begin{table}[htbp]\centering\small
+\caption{Push-T image forecasts. Contact error (\%) with sample SD across training seeds. The last two columns report standard goal success and mean peak goal coverage (\%) on 50 shared starts per seed.}
+\label{tab:vision}
+\begin{tabular}{lrrrr}\toprule
+Training & Four steps & Eight steps & Success & Peak coverage\\\midrule
+One step & $20.10\pm1.45$ & $27.67\pm2.18$ & 0 & 9.08\\
+Four observed & $16.97\pm0.55$ & $24.22\pm0.89$ & 0 & 11.30\\
+Four unrolled & $13.55\pm0.19$ & $17.71\pm0.38$ & 0 & 16.51\\
+Random commands & --- & --- & 0 & 12.14\\\bottomrule
+\end{tabular}
+\end{table}
+
+At eight steps, unrolled training reduced error by 9.96 percentage points relative to one-step training (95\% interval $[7.70,12.53]$) and by 6.51 relative to four observed transitions $[4.97,8.06]$. The ordering held in all five paired seeds at both horizons. Contact prevalence was 50.72\% at eight steps. To account for overlapping windows and shared test data, we independently resampled seed indices and whole test episodes with replacement, keeping the two methods paired on both axes. We report exploratory percentile intervals from 10,000 draws. With five seeds, uncertainty across initializations remains difficult to estimate. The intervals condition on the training and probe-fitting data.
+
+\subsection{Standard placement and restricted action selection}
+A receding-horizon planner optimized two consecutive targets, each held for four controls. It ranked predicted codes by distance to goal images, executed the first target and replanned for up to 60 controls. No planner exceeded 95\% coverage on any of the 50 starts (Table~\ref{tab:vision}). Peak coverage rose under unrolled training, but the one-step and observed-input planners also fell below random proposals on this secondary measure. The success rate cannot distinguish these models.
+
+We examined whether a more restricted test would separate them. For 200 other starts, we simulated 16 action sequences per start and selected a goal image from their endpoints. The generating sequence was therefore always available. The unrolled model selected a sequence achieving over 95\% endpoint coverage in 72.8\% of cases, compared with 48.8\% for one-step training. Yet simply choosing the final command closest to the visible goal pusher achieved 86.5\%. This shortcut undermines a manipulation interpretation of the ranking score.
+
+A post hoc check scored predicted block descriptors against the goal block alone. Success was 11.3\% for unrolled and 9.6\% for one-step training (difference 1.7 points, interval $[-1.9,5.4]$). The evaluation does not establish better block placement. Details and a separate contact-selection test appear in Appendix~\ref{app:vision}.
+
+\subsection{Choosing actions to make contact}
+We separately asked whether better forecasts help choose actions for a contact objective. On 200 new starts we selected one of 16 uniformly sampled action sequences using the predicted probability of contact at the eighth control. Terminal contact rose from 52.8\% under one-step training to 74.3\% under unrolled training (paired gain 21.5 percentage points, 95\% interval $[12.9,31.6]$). The four-observed control reached 67.8\%. This post hoc test rewards touching the block regardless of its destination. A second attempt at native placement using a block score and a contact incentive again yielded no successes.

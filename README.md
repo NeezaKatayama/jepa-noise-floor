@@ -1,4 +1,16 @@
-# Twenty-Step Contact Forecasting with a JEPA Trained on Ten-Step Rollouts
+# Robustness of Contact Prediction in JEPA Latent Space Beyond the Training Horizon
+
+JEPAワールドモデルの潜在空間における長期接触予測の頑健性
+
+Yoshito Katayama (2026) · [Read v12](extension/v12/main.pdf) · [Zenodo v12](https://doi.org/10.5281/zenodo.25838382) · [Reproduction guide](extension/v12/README.md)
+
+## Version 12
+
+We test whether a contact classifier fitted at step nine remains accurate at step twenty, twice the JEPA training horizon. In a one-dimensional pushing task, training on predicted states reduced twenty-step error from **10.73% to 2.31%**. Without the touch sensor, error fell from **14.57% to 4.87%**.
+
+[Forecast errors by horizon](extension/v12/figures/transfer.pdf) · [Label counts](extension/v12/labels.csv) · [Paired differences](extension/v12/paired.csv)
+
+Version 12 updates the title and archive link. The methods, data and results are unchanged from version 11.
 
 Yoshito Katayama (2026) · [Read v11](extension/v11/main.pdf) · [Zenodo v11](https://doi.org/10.5281/zenodo.25837998) · [Reproduction guide](extension/v11/README.md)
 

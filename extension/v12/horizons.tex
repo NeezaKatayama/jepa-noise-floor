@@ -1,0 +1,13 @@
+\subsection{Removing the touch sensor}
+At step twenty, training through predictions reduced error from 14.568\% to 4.871\% without the touch channel. The paired reduction was 9.696 points $[8.486,10.985]$, positive in all 20 seeds. Without touch the unrolled model still made more errors than with touch (Figure~\ref{fig:twenty}). The increase was 2.561 points $[2.184,2.963]$. The cue therefore helped absolute accuracy, but the improvement from feedback persisted in its absence.
+
+\subsection{Comparison with explicit contact supervision}
+The recurrent classifier trained on terminal labels achieved lower error than JEPA at step nine, but its error rose to 28.681\% at step twenty. Supervising the same classifier at all nine steps reduced its twenty-step error to 3.248\%. Matching the JEPA window length and start distribution gave 2.070\% (Table~\ref{tab:supervision}).
+
+\begin{table}[htbp]\centering\small
+\caption{Explicit contact labels per seed and error (\%) on the independent test set with fixed classifiers. Labels count distinct episode--time pairs used as targets for supervised learning or for a JEPA readout. Repeated draws count once.}
+\label{tab:supervision}
+\input{supervision}
+\end{table}
+
+The twenty-step mean difference for unrolled JEPA minus Dense 10 was $+0.240$ points $[-0.111,0.565]$. Dense 10 had lower error in 15 of 20 seeds. The interval includes zero and we specified no equivalence margin. The result concerns the mean and does not establish equivalence. JEPA uses intermediate observations, which include a noisy touch cue unless masked. The label counts alone cannot establish overall data efficiency.
