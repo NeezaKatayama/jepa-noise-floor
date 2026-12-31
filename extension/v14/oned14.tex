@@ -1,0 +1,36 @@
+\section{One-dimensional pushing protocol}\label{app:oned}
+We use a simpler task to ask whether training on predictions helps when gradients through intermediate inputs are stopped and when the touch signal is removed. Here we also test a single contact classifier beyond its fitting horizon.
+\subsection{Dynamics and observations}
+\input{task}
+
+Training and both evaluation sets use the same action distribution. We independently reconstructed every action across all seeds and splits.
+
+For horizon $H$, all forecasters receive only the initial observation $O_0$ and actions $a_0,\ldots,a_{H-1}$ at test time. The label is $C_H$, contact at the final instant. Earlier contact followed by separation counts as a negative example. The metric is the fraction of incorrect binary decisions.
+
+\subsection{Training the latent predictor}
+The encoder $E$ maps observations to $d=16$ coordinates. A shared transition $f(z,a)=z+g([z,a])$ takes one scalar action at a time. Both $E$ and $g$ have two hidden layers of 128 GELU units. We write $z_k=E(O_k)$ with indices relative to a training window of length $L$. The objective is
+\[
+ \mathcal L_L=\frac{1}{Ld}\sum_{k=0}^{L-1}\|f(u_k,a_k)-z_{k+1}\|^2
+      +10\,\mathrm{SIGReg}([z_0,z_L]).
+\]
+The regularizer uses both endpoints of each window, 64 random directions and ten frequencies from 0.25 to 4. Gradients reach the encoded targets. For one-step training, $L=1$ and $u_0=z_0$. For $L=10$ we compare observed inputs $u_k=z_k$ with feedback from predictions, $u_0=z_0$ and $u_k=f(u_{k-1},a_{k-1})$ for $k>0$. In two additional conditions we detach $u_1,\ldots,u_9$ from the gradient computation. The targets, first input and endpoint regularization remain differentiable.
+
+Each seed supplies 20,000 training episodes of 12 transitions. We sample episodes with replacement and starting indices uniformly from $0$ through $12-L$. All ten-step conditions share initialization, sampled windows and regularization directions within seed. We use 3,000 AdamW updates, batch size 512, weight decay $10^{-4}$ and a one-cycle schedule peaking at 0.002. Matching updates leaves different compute costs and different transition weighting between window lengths.
+
+\subsection{Supervised comparisons}
+The recurrent classifier uses the same $E$ and $f$, with the same initialization per seed. Starting from $E(O_0)$, it applies $f$ to its own state and the next action nine times. A scalar affine head on the final state gives a logit. We optimize the entire network by binary cross-entropy on $C_9$ only, with no latent loss, intermediate supervision or simulator equations. The classifier has 47,921 parameters, including 17 in the head. A separate feedforward classifier uses the standardized initial observation concatenated with nine actions and three hidden layers of 256 GELU units. Both supervised models use the same training episodes, optimizer settings and update count as JEPA. These two baselines each receive 20,000 terminal labels. JEPA uses intermediate observations during training and a separate labeled set for its readout. This difference limits comparisons of sample efficiency.
+
+\paragraph{Supervision at every step.}
+We train the recurrent classifier again, changing only the loss. We apply its shared head after every transition and average binary cross-entropy over steps 1 through 9. This uses 180,000 labels on the same 20,000 episodes. A second variant uses all ten labels in windows with the same length and start distribution as the unrolled JEPA. These controls address different questions. The former fixes the recurrent computation relative to terminal supervision. The latter matches the JEPA training horizon.
+
+\paragraph{Removing touch.}
+We retrain both one-step and unrolled JEPAs with the last observation coordinate fixed at zero in every input and encoded target, including at evaluation. This preserves the network dimensions and the original noisy position channels. The standard JEPA objective uses no explicit intermediate contact classification loss, but the unmasked target observations contain a noisy contact signal. Only the masked comparison excludes that signal from representation training.
+
+\subsection{Evaluation and uncertainty}
+Each of 20 seeds has 12,000 evaluation episodes disjoint from training. We reserve the first 4,000 episodes, fit the JEPA readout on the next 4,000 and test all methods on the final 4,000. We freeze each JEPA, roll forward from the initial observation and train a classifier on the predicted terminal code. We standardize on the fitting subset and use two hidden layers of 64 GELU units, 500 Adam updates at 0.003 and batches of 1,024 sampled with replacement. All classifiers threshold logits at zero. The recurrent supervised model uses its own trained head.
+
+On an independent set of 20-transition episodes with the same split sizes, we evaluate horizons 9, 15 and 20 on shared trajectories. We first keep all step-nine readouts fixed. We then refit only the JEPA readouts at each horizon using the new fitting split. The first analysis tests transfer without additional labels. The second allows horizon-specific supervision and measures how readily a new classifier can decode the predicted states.
+
+We report mean error and paired differences across seeds. Percentile intervals resample the 20 seed indices together across conditions 100,000 times. Intervals are marginal and exploratory. The longer trajectories were generated independently of the original nine-step set. Results on both sets had been inspected before the analysis of error growth.
+\input{findings}
+\input{leadresults}

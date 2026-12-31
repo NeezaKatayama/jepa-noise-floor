@@ -1,0 +1,66 @@
+\section{Additional comparisons with mask features}\label{app:mask}
+\subsection{Image forecasting on Push-T}
+The task is to push a T-shaped block into a target pose. We predict whether the pusher collides with the block during the last of eight controls. Starting from a single RGB image, an encoder maps pooled color masks and spatial features to a 16-dimensional state. A residual network advances the state given each target command. We compare training on four successive encoded observations with training through four predictions. Both methods predict the same four targets, share their initialization and see the same windows. Contact labels enter only when fitting a classifier to the predicted state.
+
+We use 2,400 training episodes, 400 separate fitting episodes and 400 test episodes, shared by five paired initializations. The command policy sometimes targets the current block position. Actions can therefore carry state information. We evaluate all 3,600 overlapping eight-control windows, using a classifier fitted at eight controls. The original four-observation and four-prediction models made errors on 24.22\% and 17.71\% of these windows. An earlier pilot with a smaller data set and a different visual pipeline found little change at four controls. Appendices~\ref{app:first}--\ref{app:vision} give the full protocols.
+
+\subsection{A crossed experiment with frozen encoders}
+For these mixed-policy comparisons, we discarded each original transition and froze its encoder. For each encoder we fitted three fresh transitions from the same initialization within seed. One received the observed code at every step. One received its predictions with gradients stopped between steps. The third received its predictions with gradients through all four steps. Each minimized mean squared error against the same encoder's future codes on matched windows. The encoder regularizer is constant in these refits. We used 3,000 updates per refit and fitted a fresh contact classifier for each model. The design yields 30 refits. At test time all transitions ran freely for eight controls.
+
+\begin{table}[htbp]\centering\small
+\caption{Contact error after replacing the transition on Push-T (\%). Column headings indicate how the frozen encoder was originally trained. Reductions are paired differences in percentage points with exploratory 95\% intervals.}
+\label{tab:refit}
+\begin{tabular}{lrrl}\toprule
+Fresh transition inputs & Observations & Predictions & Reduction (95\% interval)\\\midrule
+Observed & 22.45 & 18.33 & $4.12\ [2.81,5.46]$\\
+Predicted, detached & 22.46 & 18.07 & $4.38\ [2.99,5.83]$\\
+Predicted, full gradient & 21.19 & 17.53 & $3.66\ [2.32,5.01]$\\\bottomrule
+\end{tabular}
+\end{table}
+
+The clearest comparison uses fresh transitions that never train on their own predictions (Table~\ref{tab:refit}, first row). Changing the encoder source reduced errors from 4,041 to 3,300 across five runs on the same 3,600 windows. The direction held in every seed for every refit regime. By contrast, the estimated error reductions from switching to detached predictions during refitting were $-0.01$ points $[-0.99,1.04]$ and $0.26$ points $[-0.55,1.09]$ for the two encoder sources, respectively.
+
+Only the encoder carries learned parameters from the original training into the refit. The result therefore localizes a transferable difference to that component under this training procedure. Code scaling, conditioning and how well the new transition fits each code space can all affect the result. The experiment cannot identify a particular physical feature or establish that the effect is unique to JEPA.
+
+\paragraph{Uncertainty.}
+These follow-ups are exploratory. We independently resampled five model seeds and whole test episodes with replacement, preserving pairs across conditions. For action selection and planning we resampled whole starts in place of episodes. Intervals use the 2.5th and 97.5th percentiles of 10,000 draws, conditional on the training and fitting sets. Five initializations limit precision. We made no adjustment for multiple comparisons. These additional comparisons retain the original resampling draws. The main tables use new paired draws, which can shift interval endpoints slightly.
+
+\section{Mask-based control comparisons}\label{app:control}
+\subsection{Contact and placement on identical candidate actions}
+The following mask-based control tests use the original trained models. A preliminary test on 200 starts suggested that the unrolled model could select actions that cause contact (Appendix~\ref{app:vision}). We tested this result on 300 new starts. Each start offered 16 uniformly sampled pairs of target positions, each held for four controls. We simulated each pair from the same initial state for eight controls regardless of termination. A model saw only the initial image and proposed commands when ranking the pairs.
+
+We measured both collision during the final control and endpoint coverage, the fraction of the block overlapping its target. We compared two scores on the same predicted state. One maximized the contact classifier's output. The other maximized predicted coverage, using a separate regressor trained with simulator coverage labels on the fitting episodes. The latter requires additional supervision. A geometric baseline selected the pair whose second command was closest to the initial block centroid estimated from the image.
+
+\begin{table}[htbp]\centering\small
+\caption{Action selection on 300 shared starts. Each row reports terminal contact and endpoint goal coverage for the same choices. Uniform averages all 16 options. The hindsight row maximizes each outcome separately and gives two upper bounds.}
+\label{tab:choices}
+\begin{tabular}{llrr}\toprule
+Score & Model & Contact (\%) & Coverage (\%)\\\midrule
+Uniform & --- & 14.88 & 4.72\\
+Nearest centroid & --- & 67.00 & 3.62\\\midrule
+Contact & One step & 57.80 & 3.41\\
+ & Four observed & 68.07 & 2.84\\
+ & Four unrolled & 79.00 & 2.26\\\midrule
+Coverage & One step & 10.00 & 5.41\\
+ & Four observed & 9.93 & 5.87\\
+ & Four unrolled & 12.60 & 6.82\\\midrule
+Hindsight & --- & 92.67 & 10.84\\\bottomrule
+\end{tabular}
+\end{table}
+
+The unrolled contact score beat the geometric baseline by 12.00 contact points $[6.60,17.47]$, yet its coverage fell 2.46 points below uniform choice $[1.61,3.31]$. Switching the unrolled model to coverage scoring raised overlap by 4.56 points $[3.48,5.69]$ (Table~\ref{tab:choices}). Initial coverage averaged 5.96\%. Preserving an existing overlap can therefore help. No candidate exceeded 95\% coverage on any start, so this bank cannot measure the ability to solve placement.
+
+\subsection{Closed-loop placement}
+To allow other actions, we tested the coverage score in the original receding-horizon planner. Every four controls it replanned from the latest image. We kept the original 50 starts, initial proposals, two rounds of refinement and budget of 60 controls (Appendix~\ref{app:vision}). The score change followed inspection of the candidate results. We report peak coverage, including the initial state, separately from task success.
+
+\begin{table}[htbp]\centering\small
+\caption{Mean peak coverage (\%) under replanning. All planners in this table achieved zero successes at the standard threshold of over 95\% coverage. Random commands reached 12.14\% mean peak coverage. The same 50 starts are reused across five seeds.}
+\label{tab:replan}
+\begin{tabular}{lrrr}\toprule
+Planning score & One step & Four observed & Four unrolled\\\midrule
+Latent distance to goal & 9.08 & 11.30 & 16.51\\
+Predicted coverage & 8.79 & 9.73 & 20.94\\\bottomrule
+\end{tabular}
+\end{table}
+
+With coverage scoring, the unrolled model exceeded the observed-input model by 11.21 peak coverage points $[6.64,15.74]$. For the unrolled model alone, the estimated gain over latent distance was 4.43 points $[-2.32,11.01]$. That interval includes zero. Even the highest mean peak coverage was far below the success threshold. None of these results establishes improved placement success.

@@ -1,0 +1,12 @@
+\section{Additional readout comparisons}\label{app:readout}
+\begin{table}[htbp]\centering\small
+\caption{Mean JEPA error (\%) on independent episodes. Differences are unrolled minus one-step error in percentage points. Each row uses the same 80,000 test trajectories. Refitted classifiers receive 4,000 labels per seed at the corresponding horizon.}
+\label{tab:long}
+\input{longtable}
+\end{table}
+
+Refitting at step twenty narrowed the difference to 5.180 points with touch. Without touch the corresponding error rates were 9.371\% and 3.761\%. In both settings every seed favored unrolling after refitting.
+
+On the original nine-step test set, the feedforward supervised classifier made 2,020 errors (2.525\%) and the terminal recurrent classifier made 622 (0.778\%). Each used 20,000 labels. The recurrent classifier beat unrolled JEPA by 0.924 percentage points $[0.831,1.019]$. The feedforward classifier accepts nine actions and cannot be evaluated directly on a longer sequence.
+
+At twenty steps on the longer episodes, unrolled JEPA minus Dense 9 error was $-0.938$ points $[-1.418,-0.495]$. Dense 10 changes both the training length and the window-start distribution. It samples ten consecutive labels starting after observation 0, 1 or 2. Across all updates, each seed used all 12 post-action times for every training episode. Replaying the sampled indices therefore gives $12\times20{,}000=240{,}000$ distinct labels.

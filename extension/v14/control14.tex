@@ -1,0 +1,37 @@
+\section{From forecasts to action selection and placement}
+\subsection{Two objectives on the same choices}
+We returned to the original jointly trained RGB models. For each of 300 starts, the controller chose one of 16 pairs of targets drawn uniformly in $[20,492]^2$. Each target was held for four controls. All methods saw the same starts and options. The model received the initial image and candidate commands. It ranked candidates by predicted terminal contact or by a separately trained regressor of coverage at the eighth control. Coverage is the fraction of the target block area overlapped by the actual block. The regressor requires additional simulator labels on the fitting set.
+
+\begin{table}[htbp]\centering\small
+\caption{Mean terminal contact rate and endpoint coverage (\%) on 300 starts, averaged over ten seeds. Each pair of columns scores the same selected actions. Uniform choice gives 14.88\% contact and 4.72\% coverage.}
+\label{tab:choices14}
+\begin{tabular}{llrrrr}\toprule
+ & & \multicolumn{2}{c}{Select for contact} & \multicolumn{2}{c}{Select for coverage}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Pipeline & Training & Contact & Coverage & Contact & Coverage\\\midrule
+\input{selection14}
+\end{tabular}
+\end{table}
+
+\input{choicecomment14}
+The fixed candidate set contains no solution above 95\% coverage. It measures ranking for a specified objective, and cannot by itself test task completion.
+
+\subsection{Can the planner reach the standard goal?}
+We tested closed-loop placement on the same 50 starts with up to 60 controls. Every four controls we replanned from the latest image using predicted coverage at eight controls. The planner scored 64 target pairs, retained eight elites and refined the candidates twice. Initial proposals were shared at each decision. Only exceeding 95\% overlap in the live environment counts as success. We retained intermediate thresholds to show how close the controllers came to the goal.
+
+\begin{table}[htbp]\centering\small
+\caption{Closed-loop placement. Peak is mean maximum coverage (\%). Other columns give the percentage of starts exceeding each threshold. Only the last column is task success. The two bottom rows use privileged simulator access.}
+\label{tab:native14}
+\begin{tabular}{llrrrrr}\toprule
+Controller & Training & Peak & $>25$ & $>50$ & $>75$ & $>95$\\\midrule
+\input{native14}
+\end{tabular}
+\end{table}
+
+\input{nativecomment14}
+We ran two diagnostic controllers with access to true positions, velocities and simulator dynamics. With the same uniform proposal and refinement rules, replacing estimated coverage with coverage from a simulated rollout yielded 12 successes in 50 starts. A controller that also sampled around the block, refined individual candidates and used block pose error succeeded on 39 starts. We replayed the executed commands in fresh environments and checked every coverage value and termination decision.
+
+The first comparison shows that the search budget permits success with better information. Optimized candidates and later observations can diverge once scores change. The second controller changes several design choices at once. Neither success rate measures the performance of a learned image model.
+
+\section{A controlled comparison without images}
+In one-dimensional pushing, feedback training reduced nine-step error from 3.03\% to 1.70\%. With a fixed readout at twenty steps, the error fell from 10.73\% to 2.31\%, or from 14.57\% to 4.87\% without the touch sensor. All three comparisons favored unrolling in all twenty paired seeds. Most of the nine-step improvement relative to observed inputs also appeared when we stopped gradients through the intermediate inputs. These results concern a deterministic task with noisy observations and a decision at a single instant. They do not isolate the role of the encoder in image forecasting. Appendices~\ref{app:oned}--\ref{app:readout} give the protocol and supervised comparisons.

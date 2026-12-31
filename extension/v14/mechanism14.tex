@@ -1,0 +1,27 @@
+\section{What changes in the representation?}
+\subsection{Scale and covariance}
+A replacement transition may find one code easier to fit simply because coordinates have different scales. We repeated the replacement after centering and dividing each coordinate by its training standard deviation, and separately after symmetric whitening with the training covariance. We transformed both transition inputs and targets, then trained fresh transitions and classifiers. The classifier alone already standardizes its inputs in every condition.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.96\linewidth]{figures/refit14.pdf}
+\caption{Observed minus unrolled encoder error after refitting the transition. Points to the right of zero favor unrolling. Bars denote paired 95\% intervals. The supplementary uniform mask condition includes the original and whitened coordinates only.}
+\label{fig:condition}
+\end{figure}
+
+With mixed-policy masks the estimated reduction was 4.12 percentage points in the original coordinates, 3.86 after standardization and 2.41 after whitening (Figure~\ref{fig:condition}). The interval for the whitened contrast was $[0.85,4.06]$. The change in the difference due to whitening was less certain, $1.71$ points $[-0.11,3.53]$. Whitening changes how squared loss weights prediction errors. The change in point estimates does not quantify a causal share attributable to conditioning. With uniform commands and masks, the whitened contrast was $0.09$ points $[-0.76,1.01]$.
+
+\subsection{Which physical quantities can a linear model recover?}
+We fitted linear regressions on frozen codes of actual images from the fitting split. We scored held-out frames from the test split. Labels came from the simulator only for these diagnostics. Gap is the nonnegative separation of the pusher's surface from the nearer of the two block polygons. The orientation target contains the sine and cosine of the block angle.
+
+\begin{table}[htbp]\centering\small
+\caption{Test $R^2$ for simultaneous physical state readout from a single frame. Scores pool the two coordinates of each position or orientation target. Higher values indicate better linear decoding.}
+\label{tab:physical14}
+\begin{tabular}{llrrrr}\toprule
+Input and policy & Training & Pusher & Block & Angle & Gap\\\midrule
+\input{readouts14}
+\end{tabular}
+\end{table}
+
+In the mixed mask condition, gap $R^2$ rose from 0.473 to 0.756, a paired gain of 0.283 $[0.220,0.348]$. The RGB encoders in the same setting gave gap $R^2$ values of only 0.017 and 0.020. Even where block position was decodable, the relative geometry needed to forecast contact could be difficult to read out linearly. We then tested whether the linear gap direction was necessary in the mixed mask setting. After whitening we projected out the fitted gap direction and retrained the transition and classifier. As a control, we removed one random direction at a time and averaged three such refits.
+
+The unrolled encoder yielded 22.64\% contact error after gap removal and 23.60\% after random removal. For the observed-input encoder the corresponding errors were 25.13\% and 25.82\%. Removing the gap direction did not cause a larger loss of accuracy. Other directions can carry redundant or nonlinear information. The linear probe alone cannot explain the forecasting advantage. The post hoc test used five paired seeds and three random directions per seed. It does not characterize the effect of removing all information about separation.

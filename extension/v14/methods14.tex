@@ -1,0 +1,25 @@
+\section{Image experiments and additional diagnostics}\label{app:protocol}
+\paragraph{Input and training.}
+We generated $96\times96$ RGB observations with \texttt{gym-pusht} 0.1.8. The RGB network divides pixel values by 255 and averages each nonoverlapping $3\times3$ patch. Three stride-two convolutions use $3\times3$ kernels, padding one and 8, 12 and 16 channels. Flattening produces 256 features. A hidden layer of width 96 maps these to a 16-dimensional code. All convolutional and hidden layers use GELU. Appendix~\ref{app:vision} details the mask alternative. The supplementary uniform mask experiment uses the same five seeds as the mixed mask runs and evaluates forecasts only. Both pipelines share the residual transition and optimization schedule. The RGB architecture and number of episodes differ from the initial pilot in Appendix~\ref{app:first}.
+
+Within a window write $z_t=E(x_t)$ and $p_{t+1}=f(u_t,a_t)$ with $u_t=z_t$ for observed inputs. For unrolling, $u_0=z_0$ and $u_t=p_t$ for $t>0$. The loss is
+\[
+  \frac{1}{4\cdot16}\sum_{t=0}^{3}\|p_{t+1}-z_{t+1}\|^2
+  +10\,\mathrm{SIGReg}([z_0,z_4]).
+\]
+We use 3,000 AdamW updates with batch size 64 and a one-cycle schedule peaking at 0.002. The observed-input refit uses fresh transition parameters, the same window sampler and the squared prediction loss. The frozen encoder makes its regularizer constant. The eight-step classifier uses two hidden layers of 64 GELU units, 500 Adam updates of size 0.003 and batches of 256. It standardizes forecast codes using the fitting set and thresholds the logit at zero. The coverage regressor uses the same schedule with squared loss.
+
+\paragraph{Splits and controls.}
+For the two collection policies we used identical sets of reset seeds starting at 1100000, 1200000 and 1300000 for training, fitting and testing. Episodes lasted 16 controls. The mixed policy draws a target near the block with Gaussian offsets of standard deviation 50, or uniformly in $[25,487]^2$, and clips it to $[20,492]^2$. The uniform policy draws four independent targets from $[20,492]^2$ before reset. A separate random stream indexed by reset seed plus 5000000 supplies these commands. The policy intervention concerns how actions are generated. The dynamics still couple the block to prior commands.
+
+The action-only classifier receives the 16 coordinates of the eight future commands directly and uses the same architecture and schedule as the contact classifier. It is fitted once per policy. For image mismatch we replace each RGB forecast's initial image with the image at the same time in the next test episode, cycling at the end. For channel exchange we swap red and blue at test time before visual processing, keeping the label and action sequence fixed. Neither intervention changes the fitted readout.
+
+\paragraph{Whitening and projections.}
+For training-frame mean $\mu$ and sample covariance $Q\operatorname{diag}(\lambda)Q^\top$, the whitening map is
+\[
+ W(z)=Q\operatorname{diag}\!\left(\max\{\lambda_j,10^{-6}\lambda_{\max}\}^{-1/2}\right)Q^\top(z-\mu).
+\]
+The floor is coordinatewise in the eigenbasis. We used ordinary least squares with an intercept for state probes, with 6,800 fitting and 6,800 test frames per policy. Each reported $R^2$ pools squared errors over the target coordinates relative to each coordinate's test mean. Gap is the smaller signed distance from the pusher center to either block polygon minus the pusher radius of 15, clipped below at zero. We fitted its diagnostic direction on the whitened representation-training frames using simulator labels, normalized the coefficient vector to $v$, and applied $I-vv^\top$ to every whitened code. The random controls use three independent normalized Gaussian vectors per seed. These post hoc interventions use the mixed mask pipeline only.
+
+\paragraph{Planning references.}
+Both reference planners rebuild a physics simulation at each candidate evaluation from the current pusher position and velocity and the block position, angle and velocities. This reconstruction omits cached collision impulses. The matched search uses the same target limits, draws, elite updates and scoring horizon as the learned coverage planner, evaluating endpoint coverage with the simulator. The second planner samples around the block point with local coordinates $(0,45)$, using isotropic target standard deviations 100 and 65. Each refinement draws around individual elites with standard deviation 25 then 7. Its endpoint cost adds squared distance of that point to its goal to $2(48)^2(1-\cos(\theta-\theta_{\rm goal}))$. All targets stay in $[20,492]^2$. Both controllers execute only the first four controls before replanning. These references share starts and candidate counts with the learned methods, and use substantially more information and simulation.

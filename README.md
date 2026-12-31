@@ -2,6 +2,18 @@
 
 JEPAワールドモデルの潜在空間における長期接触予測の頑健性
 
+Yoshito Katayama (2026) · [Read v14](extension/v14/main.pdf) · [Zenodo v14](https://doi.org/10.5281/zenodo.25839005) · [Reproduction guide](extension/v14/README.md)
+
+## Version 14
+
+**Does the encoder advantage survive a change in visual input?** We replaced the transition and refitted it on observed states. On the same mixed-policy Push-T trajectories, the contact error changed from **22.45% to 18.33%** with engineered mask features (five seeds) and from **40.70% to 40.99%** with a CNN trained on pooled RGB (ten seeds). The RGB interval includes zero. The comparison changes both the architecture and preprocessing.
+
+**What explains the gap?** With mask features the difference persisted after whitening. Physical separation was easier to decode from the unrolled encoder. Removing the linear gap direction had no greater cost than removing a random direction. A separate experiment samples all targets independently of the block. Balanced errors show how contact prevalence affects the comparison.
+
+**Can the planner solve the task?** Two diagnostic controllers use the simulator's internal state and simulated trajectories. The controller with the same search rules reached the native goal in 12 of 50 starts. A controller that also changed proposals, refinement and scoring reached it in 39. Both success rates belong to privileged controllers. No learned image planner succeeded on any of the 50 starts.
+
+[Forecasts](extension/v14/forecasts14.csv) · [Physical probes](extension/v14/geometry14.csv) · [Action selection](extension/v14/choices14.csv) · [Placement](extension/v14/placement14.csv) · [Paired intervals](extension/v14/contrasts14.csv) · [Design and analysis order](extension/v14/protocol14.md)
+
 Yoshito Katayama (2026) · [Read v13](extension/v13/main.pdf) · [Zenodo v13](https://doi.org/10.5281/zenodo.25838722) · [Reproduction guide](extension/v13/README.md)
 
 ## Version 13

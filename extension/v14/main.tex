@@ -1,0 +1,30 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,graphicx,booktabs,microtype,xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
+
+\hypersetup{pdftitle={Robustness of Contact Prediction in JEPA Latent Space Beyond the Training Horizon},pdfauthor={Yoshito Katayama}}
+\title{\bfseries Robustness of Contact Prediction\\in JEPA Latent Space Beyond the Training Horizon}
+\author{Yoshito Katayama\\[2pt] {\small Undergraduate Student, Keio University, Tokyo, Japan}\\ {\small Correspondence: \href{mailto:yoshito0505@keio.jp}{yoshito0505@keio.jp}; ORCID: \href{https://orcid.org/0009-0005-5842-2438}{0009-0005-5842-2438}}}
+\setlength{\belowcaptionskip}{5pt}
+\date{}
+\begin{document}\maketitle
+\input{abstract}
+\section{Introduction}
+A planner can cause a collision and still push a block away from its goal. Evaluating a world model by contact alone misses that distinction. Even within contact forecasting, better performance after training on predicted states can have several explanations. The transition may have adapted to its own errors, the encoder may have learned a more useful state, or the inputs may already contain the geometry needed to predict contact.
+
+We study these possibilities in a joint-embedding predictive architecture (JEPA). Our first test discards the transition and asks how well a new one can use a frozen encoder. We repeat the test with a convolutional network trained on RGB pixels and with an encoder that receives engineered visual features. We vary whether the data collection policy uses the block pose. Our second test changes the coordinates of the learned states and examines which physical quantities are linearly accessible. Finally, we evaluate actions in the simulator and ask whether the same planning budget permits successful placement when a simulator supplies the score.
+
+\section{Related work}
+JEPA predicts the representation of a future observation \citep{lecun2022path}. LeJEPA \citep{balestriero2025lejepa} regularizes the projected feature distribution toward a Gaussian, and LeWorldModel \citep{maes2026lewm} applies this approach to action-conditioned prediction from images. We keep the regularization weight fixed during joint JEPA training. Unlike a comparison of variance and covariance penalties such as VICReg \citep{bardes2022vicreg}, the intervention concerns which states enter the transition. ContactWorld \citep{zhang2026contactworld} studies vision and tactile representations for manipulation. Our Push-T encoders receive no tactile input. In a separate one-dimensional task we can explicitly remove a noisy touch channel.
+
+Multi-step prediction is already used in JEPA world models. V-JEPA~2-AC combines teacher forcing with a two-step rollout loss, differentiating through one recurrent step \citep{assran2025}. We ask whether the benefit of unrolling transfers to a replacement transition and whether predicted contact guides placement.
+
+The pushforward trick of \citet{brandstetter2022} exposes a solver to its own predictions while limiting gradient propagation. \citet{list2024} distinguish exposure to predicted inputs from differentiating through earlier predictions. Our one-dimensional controls follow this distinction. A separate test asks what the image encoder retains after we discard the original transition. In dynamical systems reconstruction, long-run behavior can diverge from local predictive accuracy \citep{durstewitz2026position}, and generalized teacher forcing mixes observed and generated states during training \citep{hess2023generalized}. Here we test a finite-horizon event under specified actions.
+
+\input{tests14}
+\input{mechanism14}
+\input{control14}
+\input{closing}

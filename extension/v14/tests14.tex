@@ -1,0 +1,28 @@
+\section{Testing transfer beyond the original predictor}
+\subsection{Matched image experiments}
+On Push-T, the goal is to place a T-shaped block over a target. We predict whether the pusher collides with the block during the eighth control interval, twice the four-control training horizon. The model sees one initial image and eight specified commands. A collision earlier in the sequence does not by itself count as terminal contact.
+
+\paragraph{Visual input.}
+The mask encoder uses simulator colors to extract pusher and block masks, centroids and spatial moments. The RGB encoder receives images scaled to $[0,1]$ and average-pooled from $96\times96$ to $32\times32$. A convolutional network learns the features jointly with the dynamics. No masks, simulator states or contact labels enter RGB representation training. The architectures differ, so a comparison between pipelines cannot isolate the contribution of a single feature. We train five paired seeds for each mask condition and ten for each RGB condition.
+
+\paragraph{Collection policy.}
+Each episode starts from a random simulator reset. A target command is held for four controls. The mixed policy samples near the current block 70\% of the time. The uniform policy draws all targets before reset, independently of the scene. Training, readout fitting and testing use the same policy within each comparison. The policies share reset seeds and induce different trajectories. A policy change alters contact prevalence as well as any information conveyed by the commands.
+
+\paragraph{Training and replacement.}
+Both visual pipelines produce 16-dimensional codes. For each four-transition training window we predict all four future codes. The observed-input model starts each transition from the corresponding encoded frame. The unrolled model feeds its own prediction into the next transition and propagates gradients across the window. Both use identical supervision, window draws, initialization and update counts within each pair. We discard the learned transition, freeze the encoder and fit a new transition using only observed inputs. During evaluation this replacement predicts freely for eight steps. We fit a new contact classifier to its predicted endpoint. Appendix~\ref{app:protocol} gives implementation details.
+
+Each policy supplies 2,400 training episodes, 400 separate fitting episodes and 400 test episodes. Each test episode contributes nine overlapping windows. All methods within policy share these 3,600 windows. The primary outcome is error after replacement. Balanced error averages the miss rate and the false-alarm rate, giving both classes equal weight. A constant classifier has 50\% balanced error.
+
+\subsection{Does the encoder effect survive the change in input?}
+\begin{table}[htbp]\centering\small
+\caption{Eight-control contact errors (\%) after replacing the transition. Observed and unrolled refer to the original encoder training. Positive differences favor unrolling. Brackets give exploratory 95\% paired intervals in percentage points.}
+\label{tab:main14}
+\begin{tabular}{llrrl}\toprule
+Input and policy & Metric & Observed & Unrolled & Reduction (95\% interval)\\\midrule
+\input{primary14}
+\end{tabular}
+\end{table}
+\input{results14}
+
+\paragraph{Uncertainty.}
+We independently resampled training seeds and whole episodes with replacement, preserving method pairs within each axis. For control tests the case unit is a complete start including all its options. We report percentile intervals from 10,000 draws conditional on the training and fitting episodes. These are exploratory comparisons with shared data and no multiplicity adjustment. The RGB experiments followed inspection of the mask results. The mask experiment with uniform commands was added after examining the first five mixed-policy RGB seeds. Five or ten initializations leave substantial uncertainty.

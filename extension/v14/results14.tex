@@ -1,0 +1,18 @@
+With masks and mixed commands, the new transition reduced its error from 22.45\% to 18.33\% when using the encoder originally trained through predictions (Table~\ref{tab:main14}). The reduction held in all five seeds. With pooled RGB and the same mixed trajectories, errors were 40.70\% and 40.99\%, respectively. Only four of ten RGB seeds favored the unrolled encoder. The interval spans zero. On the first five paired sampling seeds, the reduction with masks exceeded the RGB reduction by 3.73 points $[0.68,6.87]$. This contrast involves both preprocessing and architecture.
+
+With uniform commands, the mask advantage fell to 1.03 points. Its balanced-error interval included zero. Contact prevalence changed from 50.72\% under mixed collection to 14.97\% under uniform collection. Always predicting no contact thus yields 14.97\% error on the latter set. Both RGB models had higher ordinary error than this constant rule. Balanced errors were 49.33\% and 49.07\%. The difference between mask and RGB reductions on the first five seeds was 0.84 points $[-0.32,1.98]$.
+
+\subsection{What information survives without the image?}
+On mixed trajectories, a classifier given only the eight future commands made errors on 35.00\% of cases. It outperformed both RGB models after replacement. The classifier has direct access to all command coordinates, whereas the JEPA classifier receives only a predicted code. This diagnostic measures how informative the commands are and does not prove that a particular model ignores the image.
+
+\begin{table}[htbp]\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Ordinary / balanced contact error (\%). Original uses the jointly trained transition. Refit uses its replacement. Swap exchanges red and blue at test time before preprocessing. Shift substitutes another episode's image. Both interventions use the refit. The action-only baseline is shared within policy.}
+\label{tab:colors}
+\begin{tabular}{llrrrrr}\toprule
+Input and policy & Training & Original & Refit & Swap & Shift & Actions\\\midrule
+\input{sensitivity14}
+\end{tabular}
+\end{table}
+
+Exchanging red and blue emptied every block mask in both test sets. Under mixed collection, the unrolled mask model's refit error rose from 18.33\% to 49.73\%. For the corresponding RGB model, the increase was 1.29 points $[0.28,2.66]$. Substituting another episode's image raised its error by 6.50 points $[3.60,9.54]$. The RGB predictor therefore used some visual information despite its weak performance. The RGB model started with a higher error, leaving less room for deterioration toward chance. This perturbation does not establish invariance to lighting or camera changes.
