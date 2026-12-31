@@ -2,7 +2,28 @@
 
 JEPAワールドモデルの潜在空間における長期接触予測の頑健性
 
-Yoshito Katayama (2026) · [Read v17](extension/v17/main.pdf) · [Zenodo v17](https://doi.org/10.5281/zenodo.25851462) · [Reproduction guide](extension/v17/README.md)
+Yoshito Katayama (2026) · [Read v18](extension/v18/main.pdf) · [Zenodo v18](https://doi.org/10.5281/zenodo.25852456) · [Reproduction guide](extension/v18/README.md)
+
+## Version 18
+
+**Which part of the forecasting advantage survives a new transition?** On Push-T, we froze the learned encoder and trained a replacement transition on observed states. We then compared eight-step forecasts with separate classifiers that saw the real final image. Each row uses the same 3,600 evaluation windows. The reported errors use ordinary class frequencies.
+
+| Visual input | Forecast, observed training | Forecast, unrolled training | Final image, observed training | Final image, unrolled training |
+| --- | ---: | ---: | ---: | ---: |
+| Masks and geometry | 22.45% | 18.33% | 18.26% | 16.48% |
+| Masks only | 36.80% | 24.54% | 21.79% | 20.41% |
+| RGB, small CNN | 42.23% | 43.18% | 44.71% | 43.71% |
+| RGB, DINOv2 with learned adapter | 33.28% | 30.41% | 22.34% | 22.86% |
+
+With a frozen DINOv2 backbone, unrolling improved prediction by **2.87 points** (exploratory paired 95% interval 1.01 to 4.89). The command-only reference made 35.00% errors. The corresponding improvement on real final frames was −0.52 points (−1.87 to 0.84). This comparison depends on the readout, and a collision can end before the frame is sampled.
+
+In one dimension, the first four paired runs retained a 3.50-point advantage at step twenty after replacement (8.01% to 4.51%). The twenty-seed comparison below uses the original transitions. No learned planner solved standard placement. The state-based FetchPush comparison was inconclusive. See the appendices for the readout loss, planning, the second simulator and the separate LeWorldModel reference.
+
+[Analysis and experiment scripts](extension/v18/studies) · [Paired estimates](extension/v18/studies/dinostats.csv) · [Scope](extension/v18/plan18.md)
+
+### Previous release
+
+[Read v17](extension/v17/main.pdf) · [Zenodo v17](https://doi.org/10.5281/zenodo.25851462) · [Reproduction guide](extension/v17/README.md)
 
 ## Version 17
 

@@ -1,0 +1,110 @@
+\section{Does the forecast advantage survive transition replacement?}
+\subsection{Image forecasting on Push-T}
+A circular pusher moves a T-shaped block toward a goal. Given the first image and eight commands, the model predicts a collision during the eighth control. The encoder maps pooled color masks and geometric features to 16 coordinates. A residual transition predicts four successive codes during training. Both conditions share initialization, windows and targets. One starts each step from the encoded observation. The other feeds each prediction into the next step. Contact labels enter only when fitting a classifier at eight controls.
+
+Five paired initializations share 2,400 training, 400 fitting and 400 test episodes. Each test episode supplies nine overlapping windows. The policy draws targets near the block with probability 0.7, so commands can convey position. The original models made errors on 24.22\% and 17.71\% of windows, respectively. Appendix~\ref{app:vision} describes the protocol.
+
+\subsection{A crossed experiment with frozen encoders}
+We froze each encoder and discarded its transition. Three replacements started from the same weights within seed. They trained on observed codes, detached predictions or predictions with gradients through four steps. All 30 refits used 3,000 updates on matched windows to minimize squared error against the frozen encoder's codes. Each ran freely for eight controls at test time with its own newly fitted classifier.
+
+\begin{table}[htbp]\centering\small
+\caption{Contact error after replacing the transition on Push-T (\%). Column headings indicate how the frozen encoder was originally trained. Reductions are paired differences in percentage points with exploratory 95\% intervals.}
+\label{tab:refit}
+\begin{tabular}{lrrl}\toprule
+Fresh transition inputs & Observations & Predictions & Reduction (95\% interval)\\\midrule
+Observed & 22.45 & 18.33 & $4.12\ [2.81,5.46]$\\
+Predicted, detached & 22.46 & 18.07 & $4.38\ [2.99,5.83]$\\
+Predicted, full gradient & 21.19 & 17.53 & $3.66\ [2.32,5.01]$\\\bottomrule
+\end{tabular}
+\end{table}
+
+Let $M_{si}(e,m)$ count mistakes on the nine windows of episode $i$ for seed $s$, encoder training rule $e$ and replacement rule $m$. With $S=5$ and $N=400$, the reduction in percentage points is
+\begin{equation}\label{eq:transfer}
+ \Delta_E(m)=\frac{100}{9SN}\sum_{s=1}^{S}\sum_{i=1}^{N}
+ \big[M_{si}(\mathrm{observed},m)-M_{si}(\mathrm{unrolled},m)\big].
+\end{equation}
+In the first row of Table~\ref{tab:refit}, neither replacement trained on its own predictions. Using the encoder trained through predictions reduced mistakes from 4,041 to 3,300 across the five runs. Reductions ranged from 3.22 to 5.28 points. All five seeds favored this encoder in every row.
+
+Holding the encoder fixed and switching the replacement from observed inputs to detached predictions gave smaller reductions of $-0.01$ points $[-0.99,1.04]$ and $0.26$ points $[-0.55,1.09]$ in the two columns. Both intervals include zero.
+
+\subsection{Does the effect depend on the visual input?}
+A \href{https://doi.org/10.5281/zenodo.25839699}{matched experiment} used a separate 74,136-parameter convolutional encoder on three views of the same $96\times96$ frames. Native RGB kept every pixel until the first stride-six convolution. Averaged RGB replaced each $3\times3$ patch by its mean color. Three binary masks identified the pusher, block and goal without centroids or moments. Within each of ten seeds, we matched initialization, windows and update counts across views.
+
+\begin{table}[htbp]\centering\small
+\caption{Eight-control contact error (\%) by encoder training rule. Fresh fits a new transition on observed codes. Whitened does so after whitening the codes. Original keeps the trained transition. Reduction is observed minus unrolled in points with a paired 95\% interval. Wins count seeds favoring unrolling.}\label{tab:matched}
+\begin{tabular}{llrrlr}\toprule
+Transition & Input & Obs. & Unr. & Reduction & Wins\\\midrule
+\input{visualrows}
+\end{tabular}
+\end{table}
+
+With a fresh transition, unrolling reduced error on masks in all ten seed pairs, by 12.26 points on average (Table~\ref{tab:matched}). The reduction exceeded that on native RGB by 13.20 points $[9.72,16.67]$. Mask construction uses the simulator palette. The architecture differs from the one in Table~\ref{tab:refit}, so we compare training rules within each experiment.
+
+\paragraph{What can the RGB results tell us?}
+Every RGB interval in Table~\ref{tab:matched} includes zero. A classifier fitted once to the eight commands alone made 1,260 errors on the same 3,600 windows (35.00\%). It outperformed both training rules on both RGB views after replacement. Commands can reveal the block's position under this policy, and the first convolution already reduces spatial resolution sixfold. This motivates a separate test with a frozen pretrained backbone.
+
+\paragraph{Uncertainty.}
+For Push-T we independently resampled model seeds and whole episodes, preserving pairs across conditions. Control tests resampled starts, within groups where applicable. We report exploratory percentile intervals from 10,000 draws conditional on the training and fitting data, without correction for multiple comparisons.
+
+\input{representation}
+\clearpage
+\section{Do better contact forecasts improve control?}
+\subsection{Contact and placement on identical candidate actions}
+Control used the original transitions. Following a preliminary test on 200 starts (Appendix~\ref{app:planner}), we used 300 new starts. Each offered 16 uniform pairs of targets held for four controls each. We simulated all eight controls for every pair. Ranking used only the initial image and proposed commands.
+
+We measured final-interval collision and endpoint coverage, the fraction of the block overlapping its target. We compared two scores on each forecast state. One ranked candidates by predicted contact. The other used a coverage regressor fitted with additional simulator labels. A geometric control chose the pair whose second command was closest to the initial block centroid estimated from the image.
+
+\begin{table}[htbp]\centering\small
+\caption{Action selection on 300 shared starts. Each row reports terminal contact and endpoint goal coverage for the same choices. Uniform averages all 16 options. The hindsight row maximizes each outcome separately and gives two upper bounds.}
+\label{tab:choices}
+\begin{tabular}{llrr}\toprule
+Score & Model & Contact (\%) & Coverage (\%)\\\midrule
+Uniform & --- & 14.88 & 4.72\\
+Nearest centroid & --- & 67.00 & 3.62\\\midrule
+Contact & One step & 57.80 & 3.41\\
+ & Four observed & 68.07 & 2.84\\
+ & Four unrolled & 79.00 & 2.26\\\midrule
+Coverage & One step & 10.00 & 5.41\\
+ & Four observed & 9.93 & 5.87\\
+ & Four unrolled & 12.60 & 6.82\\\midrule
+Hindsight & --- & 92.67 & 10.84\\\bottomrule
+\end{tabular}
+\end{table}
+
+The unrolled contact score beat the geometric baseline by 12.00 contact points $[6.60,17.47]$, yet its coverage fell 2.46 points below uniform choice $[1.61,3.31]$. Switching the unrolled model to coverage scoring raised overlap by 4.56 points $[3.48,5.69]$ (Table~\ref{tab:choices}). Initial coverage averaged 5.96\%. Preserving an existing overlap can therefore help. No candidate exceeded 95\% coverage on any start, so this bank cannot measure the ability to solve placement.
+
+\subsection{How much of the advantage reflects existing overlap?}
+The same endpoint can represent very different physical outcomes. A block may have moved onto the goal, or it may have started there and barely moved. After inspecting the aggregate results, we divided all 300 starts by whether the initial overlap was zero or positive. The split uses the initial state alone. We kept the original actions selected by both scores and made no changes to either model.
+
+\begin{table}[htbp]\centering\small
+\caption{Mean coverage (\%) by initial overlap for the four-step unrolled model. Uniform averages the 16 options. Contact and Coverage name the selection rules. Gain is Coverage minus Contact in percentage points, with paired exploratory 95\% intervals.}\label{tab:initial}
+\begin{tabular}{lrrrrrl}\toprule
+Overlap & Starts & Initial & Uniform & Contact & Coverage & Gain\\\midrule
+\input{overlaprows16}
+\end{tabular}
+\end{table}
+
+Coverage scoring gained 0.99 points over contact scoring on starts with no overlap and 9.85 points on starts with positive overlap (Table~\ref{tab:initial}). All five seeds favored coverage scoring in each group.
+
+\noindent Let $\Delta_0$ and $\Delta_+$ denote the two within-group gains. Weighting them by the number of starts in each group gives
+\begin{equation}\label{eq:mix}
+ \Delta_{\mathrm{coverage}} =
+ \frac{179}{300}\,\Delta_{0}+\frac{121}{300}\,\Delta_{+}
+ \simeq 0.59 + 3.97 = 4.56\ \text{points}.
+\end{equation}
+Using unrounded estimates, starts with some overlap accounted for 87\% of the advantage. In that group, coverage scoring finished at 15.05\%, compared with 14.78\% initially. The net change was only $+0.27$ points $[-0.82,1.44]$. Contact scoring finished at 5.20\%. The large difference between the scores is therefore compatible with avoiding a loss of overlap. It gives little evidence of progress from the starting pose. For the 179 starts with no initial overlap, even coverage scoring finished at just 1.25\% on average.
+
+\subsection{Closed-loop placement}
+After inspecting the candidate results, we substituted the coverage score in the original closed-loop planner. It replanned every four controls from the latest image. We kept the 50 starts, initial proposals, two refinements and budget of 60 controls (Appendix~\ref{app:planner}). Peak coverage includes the initial state.
+
+\begin{table}[htbp]\centering\small
+\caption{Mean peak coverage (\%) under replanning. All planners achieved zero successes at the standard threshold of over 95\% coverage. Random commands reached 12.14\% mean peak coverage. The same 50 starts are reused across five seeds.}
+\label{tab:replan}
+\begin{tabular}{lrrr}\toprule
+Planning score & One step & Four observed & Four unrolled\\\midrule
+Latent distance to goal & 9.08 & 11.30 & 16.51\\
+Predicted coverage & 8.79 & 9.73 & 20.94\\\bottomrule
+\end{tabular}
+\end{table}
+
+With coverage scoring, the unrolled model exceeded the observed-input model by 11.21 peak coverage points $[6.64,15.74]$. For the unrolled model alone, the estimated gain over latent distance was 4.43 points $[-2.32,11.01]$. That interval includes zero. No controller reached the placement threshold.

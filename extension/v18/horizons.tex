@@ -1,0 +1,30 @@
+\subsection{Removing the touch sensor}
+Without touch, twenty-step error fell from 14.568\% after one-step training to 4.871\% after unrolling. The paired reduction was 9.696 points $[8.486,10.985]$, positive in all 20 seeds. Without touch the unrolled model still made more errors than with touch (Figure~\ref{fig:twenty}). The increase was 2.561 points $[2.184,2.963]$. We did not run the ten-observation control without touch.
+
+\clearpage
+\subsection{Comparison with explicit contact supervision}
+Terminal supervision beat JEPA at step nine but gave 28.681\% error at step twenty. Supervising every step narrowed this gap (Table~\ref{tab:supervision}).
+
+\begin{table}[htbp]\centering\small
+\caption{Explicit contact labels per seed and error (\%) on the independent test set with fixed classifiers. Labels count distinct episode--time pairs used as targets for supervised learning or for a JEPA readout. Repeated draws count once.}
+\label{tab:supervision}
+\input{supervision}
+\end{table}
+
+At step twenty, unrolled JEPA minus Dense 10 was $+0.240$ points $[-0.111,0.565]$. Dense 10 won in 15 seeds. We set no equivalence margin. Intermediate JEPA observations can carry touch cues, so label counts alone cannot establish data efficiency.
+
+\subsection{Does the advantage survive replacement in one dimension?}
+For seeds 0--3 we reproduced the original error counts, froze each encoder and fitted a new transition on ten observed inputs per window. Fits shared initial weights, batches and 3,000 updates. Each new classifier was fitted at step nine and held fixed.
+
+\begin{table}[htbp]\centering\small
+\caption{One-dimensional error (\%) on the same four seeds before and after replacement. Columns give the number of actions from the initial observation.}\label{tab:bridge}
+\begin{tabular}{llrrr}\toprule
+Transition & Encoder training & 9 & 15 & 20\\\midrule
+Original & Observed & 2.87 & 6.39 & 11.23\\
+ & Unrolled & 1.79 & 2.07 & 2.23\\
+Fresh, observed & Observed & 1.86 & 4.56 & 8.01\\
+ & Unrolled & 1.56 & 2.87 & 4.51\\\bottomrule
+\end{tabular}
+\end{table}
+
+The step-twenty gain fell from 9.00 to 3.50 points. After replacement the four gains were 0.875, 1.800, 3.725 and 7.600 points. This pilot reuses a subset of Figure~\ref{fig:twenty}. Refitting changes the classifier inputs, so the ratio of gains has no causal interpretation.

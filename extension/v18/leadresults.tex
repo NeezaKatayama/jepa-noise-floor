@@ -1,0 +1,20 @@
+\subsection{A fixed readout at twice the training horizon}
+Does predicting ten targets per window suffice to sustain accuracy? We kept each model's step-nine classifier and its scaling fixed. All three models forecast freely from the initial observation on the same 80,000 held-out trajectories. With ten observed inputs during training, error rose from 2.86\% at step nine to 6.65\% at step fifteen and 11.58\% at step twenty. With ten-step unrolling, the corresponding errors were 1.75\%, 1.98\% and 2.31\% (Figure~\ref{fig:twenty}A).
+
+At step twenty, unrolling reduced error by \textbf{9.27 percentage points} relative to ten observed inputs (paired 95\% interval $[8.07,10.59]$). All 20 seeds favored unrolling. The one-step model had 10.73\% error. Error with ten observed inputs exceeded the one-step mean by 0.84 points $[-0.70,2.43]$. Matching the number of targets did not recover the benefit of training on predictions.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.98\linewidth]{figures/transfer.pdf}
+\caption{Fixed-classifier contact error at steps 9, 15 and 20. Bars show pointwise 95\% bootstrap intervals over seeds. Panel A offsets the circles and triangles horizontally for visibility. Panel B removes touch throughout training and testing.}
+\label{fig:twenty}
+\end{figure}
+
+\paragraph{Separating initial accuracy from error growth.}
+Let $e_{s,m}(H)$ be the error percentage for seed $s$ and method $m$ at horizon $H$. For each control $m$ we subtract the unrolled model's error growth on the same episodes,
+\begin{equation}\label{eq:growth}
+ G_s(m)=\big[e_{s,m}(20)-e_{s,m}(9)\big]
+     -\big[e_{s,\mathrm{roll}}(20)-e_{s,\mathrm{roll}}(9)\big].
+\end{equation}
+Error grew by 8.715 points with ten observed inputs, 7.711 with one-step training and 0.561 with unrolling. Mean excess growth was 8.154 points $[7.060,9.378]$ for ten observed inputs and 7.150 $[6.451,7.866]$ for one-step training. Both contrasts were positive in every seed. Contact prevalence rose from 30.63\% to 38.73\% over these horizons. Table~\ref{tab:primary} uses a separate nine-step test set. Appendix~\ref{app:readout} reports the refits.
+
+\input{horizons}

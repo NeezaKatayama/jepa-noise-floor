@@ -1,0 +1,21 @@
+\section{Discussion}
+A transition trained on observations can exploit a difference left by prediction feedback in a frozen encoder. For DINOv2 this difference resides in the adapter. The real final image gives no clear advantage, consistent with coordinates that ease prediction. This does not establish a JEPA-specific mechanism. Evidence from another simulator remains uncertain (Appendix~\ref{app:external}).
+
+Detaching inputs preserved much of the nine-step gain. We did not test detachment at twenty steps. Better contact scores can favor pushes that lose overlap. Even with pretrained RGB features, no learned planner achieved placement (Appendix~\ref{app:planner}).
+\clearpage
+\section*{Data and code}
+The \href{https://doi.org/10.5281/zenodo.25852456}{reproduction archive} provides training and analysis code, fitted adapters, per-episode outcomes and the inputs to the tables and figure. The \href{https://doi.org/10.5281/zenodo.25838722}{earlier image study} documents pilot experiments.
+\paragraph{Funding and conflicts of interest.}
+The author reports no external funding or conflicts of interest.
+
+\begingroup\small
+\bibliographystyle{unsrtnat}\bibliography{refs}
+\endgroup
+\clearpage
+\appendix
+\input{details}
+\input{visiondetails}
+\input{adapter}
+\input{planner}
+\input{external}
+\end{document}

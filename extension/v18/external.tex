@@ -1,0 +1,25 @@
+\clearpage
+\section{Checks beyond the main Push-T comparison}\label{app:external}
+These two tests change the observations, policy or training data. We use balanced error, the mean of the miss rate and the false-positive rate, to keep rare contacts visible. Their numbers cannot be compared directly to the ordinary error rates in Section~3.
+
+\subsection{A state-based test in a second simulator}
+We collected 3,200 episodes of \href{https://robotics.farama.org/envs/fetch/push/}{FetchPush-v4} in MuJoCo. Five initial controls bring the gripper toward the block with a random planar offset of standard deviation 0.023\,m per axis. We then draw 16 planar commands independently and uniformly in $[-0.5,0.5]^2$, fixing the other components at zero. Each observation contains gripper and block positions, sine and cosine of block yaw, gripper velocity and relative block velocity. We standardize these 14 coordinates on the training split. No contact sensor enters the encoder.
+
+A contact requires nonpositive separation between the block and a gripper or finger geometry in any physics substep of the eighth control. We used 2,400 training, 400 fitting and 400 test episodes. The encoder has two 128-unit GELU layers and a 16-dimensional output. Training uses four targets, 3,000 updates and ten paired seeds. The readout weights classes inversely to their fitting frequencies. We recompute both rate denominators in each paired bootstrap draw over seeds and episodes.
+
+\begin{table}[htbp]\centering\small
+\caption{FetchPush balanced error (\%). Reduction is observed minus unrolled in points. The commands-only classifier obtained 39.68\%.}\label{tab:fetch}
+\begin{tabular}{lrrl}\toprule
+Input to classifier & Observed & Unrolled & Reduction (95\% interval)\\\midrule
+Fresh transition &40.14&38.57&$1.57\ [-1.09,4.01]$\\
+Original transition &39.81&37.95&$1.86\ [-0.49,4.22]$\\
+True final state &39.26&37.04&$2.22\ [-0.13,4.55]$\\\bottomrule
+\end{tabular}
+\end{table}
+
+Only 119 of 3,600 overlapping test windows were positive. Nine of ten fresh fits favored feedback, but the paired interval includes zero. The advantage over commands alone was also uncertain, 1.11 points $[-4.45,6.73]$. This state-based test leaves transfer to a second physics engine unresolved.
+
+\subsection{A reference using a pretrained world model}
+We used \href{https://github.com/NeezaKatayama/jepa-noise-floor/tree/main/extension/v7}{archived expert Push-T trajectories} and frozen LeWorldModel features \citep{maes2026lewm}. Both predictors received three frame codes at times 0, 5 and 10 and the same normalized five-action blocks. We fitted a compact 16-dimensional predictor on 444 calibration windows for 1,500 updates, matching codes at times 15 and 25. Separate class-balanced ridge classifiers used 888 fitting windows and 888 test windows grouped by initial state. Each label refers to the final control of its block.
+
+At one and three blocks, the pretrained model gave 18.02\% and 18.39\% balanced error. The compact predictor averaged 41.94\% and 47.03\% over five seeds. True future features gave 17.36\% and 17.38\%. Pretraining budgets differ and the expert trajectories may overlap with pretraining. This comparison supplies a reference under a different protocol. It cannot rank the main models or isolate the effect of feedback.

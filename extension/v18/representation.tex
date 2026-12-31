@@ -1,0 +1,26 @@
+\clearpage
+\subsection{RGB forecasts with a pretrained visual encoder}
+We froze the same DINOv2-S/14 backbone for both conditions and learned a small adapter from its patch tokens to 16 coordinates. Only the adapter and transition received gradients. The adapter saw the full image without a color mask. We retained the four targets, 3,000 updates, mixed policy and ten seed pairs of Table~\ref{tab:matched}. Appendix~\ref{app:adapter} gives the preprocessing and the order of the comparisons.
+
+After transition replacement, prediction feedback reduced error from 33.28\% to 30.41\%, a gain of 2.87 points $[1.01,4.89]$. All ten pairs favored feedback. The unrolled encoder also beat the fixed command classifier by 4.59 points $[1.94,7.30]$. For the observed-input encoder the corresponding difference was 1.72 points $[-0.69,4.18]$. With the original transitions, errors were 33.89\% and 30.07\%. This comparison measures a training effect within the adapter design. Pretraining, spatial sampling and architecture all change relative to the small RGB network.
+
+\subsection{What can the encoder read from the actual final image?}
+Suppose a better forecast simply reflects easier access to contact in an observed image. We can check this explanation without predicting any transitions. For every test window we substituted the true final code $E(O_{t+8})$ for the predicted code $\hat z_{t+8}$. We trained a separate classifier of the same capacity on true final codes from the fitting episodes, with no commands. Both classifiers target the same collision during control eight. The final image is available only for diagnosis.
+
+\begin{table}[htbp]\centering\small
+\caption{Error (\%) with a fresh observed-input transition or the real final image. O and U denote observed and unrolled encoder training. The last column gives the forecast reduction minus the final-image reduction in points with a paired 95\% interval. Each row uses 400 shared test episodes.}\label{tab:direct}
+\begin{tabular}{lrrrrl}\toprule
+& \multicolumn{2}{c}{Forecast} & \multicolumn{2}{c}{Final image} & Difference in reductions\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Input & O & U & O & U & $(O-U)_{\rm forecast}-(O-U)_{\rm image}$\\\midrule
+Masks + geometry &22.45&18.33&18.26&16.48&$2.33\ [0.88,3.83]$\\
+Masks alone &36.80&24.54&21.79&20.41&$10.87\ [8.41,13.36]$\\
+RGB, small CNN &42.23&43.18&44.71&43.71&$-1.94\ [-4.50,0.69]$\\
+RGB, DINOv2 &33.28&30.41&22.34&22.86&$3.39\ [1.58,5.29]$\\\bottomrule
+\end{tabular}
+\end{table}
+
+For DINOv2 the final-image reduction was $-0.52$ points $[-1.87,0.84]$. For masks alone it was $1.39$ points $[-0.34,3.17]$. With geometric features it was $1.78$ points $[0.78,2.84]$. The forecast advantage exceeded the final-image advantage for every seed in each of these three settings.
+
+\paragraph{Limits of the comparison.}
+A collision may end before the final frame. Moreover, a linear least-squares classifier on the final mask codes gave a much larger reduction, 9.30 points. Using the last two observed codes gave 8.90 points. The result depends on what the classifier can extract. The paired contrast in Table~\ref{tab:direct} measures how readily a particular predictor and readout use a code. It cannot identify the amount of information in the code.

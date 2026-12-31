@@ -1,0 +1,24 @@
+\clearpage
+\section{Action selection and closed-loop control}\label{app:planner}
+\paragraph{Candidate banks.}
+In a preliminary comparison on 200 starts, choosing among 16 uniform target pairs by the contact score gave 52.8\%, 67.8\% and 74.3\% terminal contact for one-step, four observed and four unrolled training. The main comparison uses new reset seeds 2500000 through 2500299. Each pair consists of two uniform targets in $[20,492]^2$. We rank the same 16 options per start with either contact or coverage. Both scores use the original transition. The coverage regressor has the classifier architecture and optimizer but minimizes squared error against the final overlap fraction. We obtained these labels by replaying the fitting episodes and checking the commands and contacts against the saved records.
+
+\paragraph{Initial overlap.}
+We grouped starts by the simulator overlap before executing any command. We used the saved indices of both choices to retrieve endpoints and subtracted the initial coverage within start to measure progress. We resampled the same starts and seeds for both scores. The two groups differ in initial geometry, which limits causal interpretation of the split.
+
+\paragraph{Replanning protocol.}
+All planners use 50 initial states with reset seeds 1500000 through 1500049. At each decision the planner samples 64 uniform target pairs and predicts eight controls. Twice, it retains eight elites and replaces the remaining 56 with clipped draws from a diagonal Gaussian fitted to the elites, with coordinate standard deviations bounded below by 12. It executes the best pair's first target for four controls and then observes a new image. The budget is 60 controls. The random baseline uses the first initial proposal. The latent-distance baseline scores the minimum mean squared code distance to four goal images with different pusher positions.
+
+\subsection{Replanning from pretrained RGB features}
+We retained the original DINOv2-adapter transitions and the same starts and proposals. In addition to predicted coverage, a second score used a regressor for block pose with the same fitting episodes. Let $p$ be the predicted block center relative to $(256,256)$ divided by 128, and $v$ the predicted sine and cosine of its angle. We minimized $\|p\|^2+0.25\|v-(1,1)/\sqrt{2}\|^2$. Pose labels enter through fitting only. Each decision uses the current RGB frame and candidate commands.
+
+\begin{table}[htbp]\centering\small
+\caption{Peak goal coverage (\%) with frozen DINOv2 and learned adapters. The gain is unrolled minus observed in points, paired over ten seeds and 50 shared starts.}\label{tab:rgbcontrol}
+\begin{tabular}{lrrl}\toprule
+Score & Observed & Unrolled & Gain (95\% interval)\\\midrule
+Predicted coverage & 8.48 & 9.03 & $0.54\ [-0.81,2.08]$\\
+Predicted pose & 8.72 & 9.06 & $0.34\ [-0.96,1.74]$\\\bottomrule
+\end{tabular}
+\end{table}
+
+Initial coverage averaged 6.94\%. Neither score reached over 95\% coverage on any start in any seed. The 50 starts recur across methods and seeds. Counting them repeatedly as independent placement tasks would overstate the evidence.

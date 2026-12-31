@@ -1,0 +1,18 @@
+\clearpage
+\section{Pretrained features and a test of decision stability}\label{app:adapter}
+\paragraph{RGB processing.}
+We resized each $96\times96$ RGB image to $112\times112$ by bicubic interpolation with antialiasing, clipped it to $[0,1]$ and applied ImageNet channel normalization. We used \href{https://huggingface.co/facebook/dinov2-small/tree/ed25f3a31f01632728cabb09d1542f84ab7b0056}{DINOv2-S/14} in evaluation mode. Each of 54,400 frames supplied an $8\times8$ grid of 384-dimensional patch features. We excluded the class token and stored features in half precision. We estimated a single channel mean and covariance from all patches of every twentieth training frame. The leading 64 components retained 94.52\% of the variance. We whitened them using training eigenvalues and used that same transform on both held-out splits.
+
+\paragraph{Learned adapter.}
+A shared linear map with GELU reduces each patch to eight features. We concatenate the resulting 512 numbers in spatial order and apply a 128-unit GELU layer followed by a 16-unit linear output. The adapter has 68,248 trainable parameters. Both conditions use the same residual transition as the mask models. We replaced this transition and trained the classifier as in Appendix~\ref{app:vision}. We inspected early output before expanding the initial four pairs to ten without changing training. The mean reduction was 4.63 points for seeds 0--3 and 1.70 for seeds 4--9. The shared test episodes also informed earlier analyses. These comparisons are exploratory.
+
+\subsection{A finite test of sensitivity to the starting frame}
+For a fixed eight-control window, restart the forecast at the true frame $j$ and predict to the same endpoint, for $j=0,\ldots,7$. Each restart uses the remaining commands. Let $q_j$ be the resulting logit of a shared classifier and $m_j=yq_j$ the signed margin for label $y\in\{-1,1\}$. Writing $[v]_+=\max(v,0)$ gives a lower bound
+\begin{equation}\label{eq:bound}
+ B=m_7-\sum_{k=1}^{7}[m_k-m_{k-1}]_+
+ \ \leq\ \min_{0\le j\le 7}m_j .
+\end{equation}
+Indeed, $m_j=m_7-\sum_{k=j+1}^{7}(m_k-m_{k-1})$. Keeping only positive increments and extending the sum can only decrease this expression. Thus $B>0$ suffices for correct decisions from all eight starts. Alternating increases and decreases can make the bound loose. It applies to these labeled restarts only and gives no guarantee about unseen inputs or latent contraction.
+
+\paragraph{Readout experiment.}
+We split the 400 fitting episodes into two consecutive halves for training and evaluation. On frozen unrolled encoders with fresh transitions, we compared mean binary cross-entropy across starts with the same loss plus $0.25[1-B]_+$ or $0.25[1-\min_j m_j]_+$. For masks over ten seeds, eight-step errors were 23.86\%, 23.42\% and 23.42\%, respectively. The reduction with the bound was 0.43 points $[-0.83,1.68]$. For small-CNN RGB, error rose from 43.53\% to 45.15\%. This supervised penalty has no demonstrated advantage over the simpler minimum-margin control. The primary forecasts use neither penalty.
