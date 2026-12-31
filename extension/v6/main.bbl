@@ -1,0 +1,38 @@
+\begin{thebibliography}{6}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[LeCun(2022)]{lecun2022path}
+Yann LeCun.
+\newblock A path towards autonomous machine intelligence.
+\newblock OpenReview preprint, version 0.9.2, 2022.
+
+\bibitem[Balestriero and LeCun(2025)]{balestriero2025lejepa}
+Randall Balestriero and Yann LeCun.
+\newblock {LeJEPA}: Provable and scalable self-supervised learning without the heuristics.
+\newblock \emph{arXiv preprint arXiv:2511.08544}, 2025.
+
+\bibitem[Maes et~al.(2026)Maes, Le~Lidec, Scieur, LeCun, and Balestriero]{maes2026lewm}
+Lucas Maes, Quentin Le~Lidec, Damien Scieur, Yann LeCun, and Randall Balestriero.
+\newblock {LeWorldModel}: Stable end-to-end joint-embedding predictive architecture from pixels.
+\newblock \emph{arXiv preprint arXiv:2603.19312}, 2026.
+
+\bibitem[Borell(1985)]{borell1985geometric}
+Christer Borell.
+\newblock Geometric bounds on the {Ornstein--Uhlenbeck} velocity process.
+\newblock \emph{Zeitschrift f{\"u}r Wahrscheinlichkeitstheorie und Verwandte Gebiete}, 70\penalty0 (1):\penalty0 1--13, 1985.
+
+\bibitem[Mossel and Neeman(2015)]{mossel2015robust}
+Elchanan Mossel and Joe Neeman.
+\newblock Robust optimality of {Gaussian} noise stability.
+\newblock \emph{Journal of the European Mathematical Society}, 17\penalty0 (2):\penalty0 433--482, 2015.
+
+\bibitem[Lorenz(1963)]{lorenz1963}
+Edward~N. Lorenz.
+\newblock Deterministic nonperiodic flow.
+\newblock \emph{Journal of the Atmospheric Sciences}, 20\penalty0 (2):\penalty0 130--141, 1963.
+
+\end{thebibliography}

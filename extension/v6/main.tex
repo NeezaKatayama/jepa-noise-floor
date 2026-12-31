@@ -1,0 +1,108 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,graphicx,booktabs,microtype,xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
+\newtheorem{theorem}{Theorem}\newtheorem{proposition}[theorem]{Proposition}\newtheorem{corollary}[theorem]{Corollary}\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}\newcommand{\E}{\mathbb{E}}\newcommand{\Prob}{\mathbb{P}}\newcommand{\TV}{\mathrm{TV}}\newcommand{\err}{\operatorname{err}}
+
+\title{\bfseries Contact Prediction in JEPA World Models\\[4pt]\large Input Information, Rollout Error and Gaussian Noise}
+\author{Yoshito Katayama\\[2pt] {\small Undergraduate Student, Keio University, Tokyo, Japan}\\ {\small Correspondence: \href{mailto:yoshito0505@keio.jp}{yoshito0505@keio.jp}; ORCID: \href{https://orcid.org/0009-0005-5842-2438}{0009-0005-5842-2438}}}
+\setlength{\belowcaptionskip}{5pt}
+\date{}
+\begin{document}\maketitle
+\input{lead}
+\section{What an independent noise test measures}
+We now use the observed future frame as a diagnostic. For a standard Gaussian latent, Borell's theorem gives a sharp reference under independent Gaussian readout noise (Appendix~\ref{app:theory}). For equally likely modes the minimum error is $\arctan(\tau)/\pi$ at per-coordinate noise standard deviation $\tau$. Actual rollout residuals can depend on both target and action history. Even for independent Gaussian perturbations, total energy does not determine the most reliable direction. A covariance with one zero eigenvalue leaves that coordinate intact.
+
+Write $z_9$ for the observed target code, $r=\hat z_9-z_9$ for the residual and $d=16$ for the code dimension. We compared actual predictions with $z_9$ plus an independent isotropic Gaussian perturbation of per-coordinate variance $\E_{\rm cal}\|r\|^2/d$. Further controls used a Gaussian with the calibration residual mean and covariance, independent draws of whole calibration residuals, or isotropic Gaussian noise whose variance depends on the final simulated gap. The latter uses four bins (contact, then positive gaps split at 0.05 and 0.2). It has access to privileged state information and may itself signal contact. Calibration matches energy in expectation, up to covariance estimation and variation in bin frequencies. No perturbation is fitted on test trajectories.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{figures/residuals.pdf}
+\caption{World B, nine steps. Thin lines represent individual seeds and dark lines their mean. Left: clean target, isotropic, covariance-matched, gap-dependent, resampled and actual prediction inputs. Right: actual residual RMS within each final gap bin. The first positive bin excludes contact.}
+\label{fig:residual}
+\end{figure}
+The mean per-coordinate test RMS was 0.4256 for actual residuals and 0.4252 for isotropic noise. Yet contact error averaged 3.030\% for predictions versus 0.545\% for isotropic perturbations. The gap had the same sign in all 20 seeds. Mean errors were 0.670\% for the covariance-matched Gaussian, 0.488\% for gap-dependent noise and 1.093\% for independently resampled residuals. Clean error was below 0.01\%. Thus even sampling the empirical marginal residual distribution did not reproduce the full prediction deficit. Resampling breaks the residual's association with the target and trajectory. The comparison does not distinguish which association matters.
+
+The leading eigenvalue accounted for 15.75\% of centered residual variance on average (isotropic population reference 6.25\%). Along the unit difference of calibration class means, the average share of uncentered residual energy was 8.84\% and mean sample excess kurtosis was 10.22. These are descriptive moments. Final contact changes gave RMS 0.4246 versus 0.4257 without a change. Across the four gap bins the means were 0.404, 0.444, 0.399 and 0.445. We found no simple increase toward contact (Figure~\ref{fig:residual}). Theorem~\ref{thm:floor} is not a prediction for this channel.
+
+\input{external}
+\section*{Version and data availability}
+This is version 6 of the study originally titled \emph{Does a Gaussian Latent Blur Contact?} (\href{https://doi.org/10.5281/zenodo.25786044}{version 1}). Versions 2--5 were titled \emph{Noise Stability of Discrete Modes in Gaussian-Regularized JEPA World Models}. The \href{https://doi.org/10.5281/zenodo.25831176}{version 5 paper} retains the full dimension sweeps, theoretical extensions, planning results, Lorenz analyses and small-CNN experiments. Version 6 focuses on attainable contact error and adds the initial-input comparisons, posterior approximation and frozen LeWM evaluation. We reused the World B residual comparison and checked the two primary channels by rerunning them.
+
+The \href{https://doi.org/10.5281/zenodo.25832095}{version 6 archive} includes the manuscript source, simulations, analysis scripts, derived LeWM features and results. Model weights are available separately from the checkpoint authors. Code is also available at \url{https://github.com/NeezaKatayama/jepa-noise-floor}.
+\section*{Author Contributions}
+Yoshito Katayama conceived and directed this study. He framed the research question around the reliability of discrete mode information in Gaussian-regularized JEPA representations. He proposed connecting this question to dynamical systems reconstruction, extending the scope of the study from decoding a mode at a single time point to assessing whether a model reproduces long-run switching behaviour.
+
+Katayama directed the subsequent revisions. He called for closer examination of the difference between independent Gaussian perturbations and the errors a predictor makes along a trajectory. He also requested an investigation of why ten-step training improved long-run reconstruction on Lorenz-63. These questions motivated the residual comparisons in World~B and the separate interventions on training inputs and temporal gradients in World~C. He identified the limited number of seeds and the reliance on small synthetic environments as constraints on the conclusions and requested further experiments to address them. He proposed comparing the rollout with the best achievable error from the initial observation and actions, and testing a public LeWorldModel checkpoint. As sole author, he takes responsibility for the claims, interpretation and limitations of the paper.
+
+\paragraph{Use of AI tools.}
+Claude (Anthropic) was used to translate the original manuscript into English. Codex assisted with mathematical exposition, manuscript revision and interpretation of results. It helped design the follow-up comparisons, wrote and ran the touch ablation using the original training code, and implemented and ran the paired analyses, projection calculations, representation diagnostics, Lorenz training controls, additional seeds, residual comparisons and Push-T experiments. It implemented and ran the expanded Push-T budget and validation study after the author raised the question of undertraining. After Katayama raised the question of selection at the grid boundary, Codex ran the wider search and analysed the fresh test episodes. For version 6, Codex implemented and ran the additional benchmarks and numerical analyses, reorganized the manuscript and drafted the revised text. It also generated the additional figures and helped prepare the reproducibility materials.
+\section*{Funding}This research received no external funding.
+\section*{Conflicts of Interest}The author declares no conflicts of interest.
+
+\bibliographystyle{unsrtnat}\bibliography{refs}
+
+\appendix
+\input{grid}
+\section{Gaussian readout benchmark}\label{app:theory}
+\subsection{Setting}
+Let $c\in\{0,1\}$ be a mode with $\Prob(c=1)=p$, and let $h\in\R^d$ be the latent produced by an encoder, which may be random. Write $f(h)=\Prob(c=1\mid h)$. The observation channel returns $\hat h=h+\tau\xi$, where $\xi\sim\mathcal N(0,I_d)$ is independent of $(h,c)$ and $\tau>0$. A decoder is a measurable map $g:\R^d\to[0,1]$, read as the probability of declaring $c=1$. Its error is
+\begin{equation}\label{eq:err}
+\operatorname{err}(f,g)=\mathbb{E}\left[f(h)\{1-g(\hat h)\}+\{1-f(h)\}g(\hat h)\right].
+\end{equation}
+Let $\Phi$ and $\varphi$ be the standard normal distribution function and density.
+
+For $X,\xi_1\sim\mathcal N(0,1)$ independent, let $e_\tau(p)$ be the smallest error in deciding whether $X\le\Phi^{-1}(p)$ from $X+\tau\xi_1$.
+
+\subsection{The floor}
+\begin{theorem}[Noise floor]\label{thm:floor}
+If $h\sim\mathcal N(0,I_d)$, then $\err(f,g)\ge e_\tau(p)$ for every $d\ge1$, every encoder and every decoder $g$. Equality holds when mode~1 is a half-space of Gaussian measure $p$ and $g$ is its Bayes decoder. For $p=\tfrac12$,
+\begin{equation}\label{eq:arctan}e_\tau(\tfrac12)=\frac{\arctan\tau}{\pi}.\end{equation}
+\end{theorem}
+\begin{proof}
+Set $\rho=(1+\tau^2)^{-1/2}$ and $Y=\rho\hat h$. Then $h$ and $Y$ are standard Gaussian vectors with correlation $\rho$ in each coordinate. Let $\tilde g(y)=g(y/\rho)$ and $q=\E\,\tilde g(Y)$. Expanding \eqref{eq:err} gives $\err(f,g)=p+q-2\,\E[f(h)\tilde g(Y)]$. Borell's theorem for $[0,1]$-valued functions \citep{borell1985geometric,mossel2015robust} states that
+\[\E[f(h)\tilde g(Y)]\le\Prob\big(X_1\le\Phi^{-1}(p),\,Y_1\le\Phi^{-1}(q)\big),\]
+where $(X_1,Y_1)$ is a standard bivariate normal pair with correlation $\rho$. Hence $\err(f,g)$ is at least the error of the decoder $\{Y_1\le\Phi^{-1}(q)\}$ for the mode $\{X_1\le\Phi^{-1}(p)\}$, which is at least $e_\tau(p)$ by definition.
+
+If mode~1 is a half-space, only the coordinate normal to its boundary carries information about $c$, so its Bayes error is $e_\tau(p)$. For $p=\tfrac12$ the Bayes decoder thresholds $Y_1$ at zero by symmetry, and the error is $\Prob(X_1Y_1<0)=\arccos(\rho)/\pi=\arctan(\tau)/\pi$.
+\end{proof}
+For fixed $0<p<1$, put $t=\Phi^{-1}(p)$. Conditional on $W=X+\tau\xi_1$, the mean of $X$ is $W/(1+\tau^2)$ and its conditional law is Gaussian. The Bayes threshold for $W$ is therefore $(1+\tau^2)t$. Conditioning instead on $\xi_1$, the error is $\E|\Phi(t+\tau^2t-\tau\xi_1)-\Phi(t)|$. The bounded normal density and integrability of $|\xi_1|$ give, by dominated convergence,
+\begin{equation}\label{eq:small}e_\tau(p)=\sqrt{2/\pi}\;\varphi\big(\Phi^{-1}(p)\big)\,\tau+o(\tau).\end{equation}
+The factor $\varphi(\Phi^{-1}(p))$ is the Gaussian isoperimetric profile. The floor is thus an isoperimetric statement: modes that together fill Gaussian space must share a boundary of at least this size. More latent dimensions cannot help.
+
+\begin{corollary}[Correlated noise and decisions]\label{cor:noise}
+Assume $h\sim\mathcal N(0,I_d)$. (i) If $\hat h=h+\eta$ with $\eta\sim\mathcal N(0,\Sigma)$ independent of $(h,c)$ and $\Sigma\succeq\tau^2I$, then the error is at least $e_\tau(p)$. (ii) Under either noise model, if a planner chooses between two actions from $\hat h$, and choosing the wrong one for the current mode costs at least $\Delta$ more than the right one, its expected regret is at least $\Delta\,e_\tau(p)$.
+\end{corollary}
+\begin{proof}
+(i) Write $\eta=\tau\xi+\eta'$ with $\eta'\sim\mathcal N(0,\Sigma-\tau^2I)$ independent. A decoder for $h+\eta$ is a randomized decoder for $h+\tau\xi$, as allowed in Eq.~\eqref{eq:err}. (ii) The planner's choice is a decoder, and it pays at least $\Delta$ on each error.
+\end{proof}
+\paragraph{Sharpness for a fixed covariance.}
+Taking $\tau=\sqrt{\lambda_{\min}(\Sigma)}$ gives the best uniform bound in Corollary~\ref{cor:noise}(i). Indeed, choose a unit eigenvector $u$ for the smallest eigenvalue and a mode $\mathbf{1}\{u^\top h\leq\Phi^{-1}(p)\}$. Thresholding $u^\top\hat h$ at the scalar Bayes threshold attains this error. In particular, a singular covariance can have positive trace and zero optimal error. Matching mean squared noise energy alone therefore cannot determine a universal positive floor, even under independence and Gaussianity.
+
+\section{Supporting experiments from earlier versions}
+\subsection{World A and the role of dimension}
+\paragraph{World A (state fills the space).} The state is in $\R^4$. The first coordinate is $\pm1$ plus Gaussian noise of standard deviation $1/3$; the underlying mixture sign is the mode, and it flips when the binary action says so (probability $0.2$ per step). The other coordinates are standard normal. All continuous parts follow autoregressive dynamics with coefficient $0.95$. Observations are $64$-dimensional, from a fixed random two-layer map with $\tanh$ plus noise of scale $0.01$. Here $p=\tfrac12$.
+
+With independent isotropic noise of standard deviation 0.5 times the root-mean-square latent standard deviation, the Gaussian reference is 0.148. For the strong SIGReg setting (weight 100), mean error across 20 seeds was 0.1085 at four dimensions and 0.0203 at sixteen. These encoders need not satisfy the theorem's distributional hypothesis. For the 16-dimensional representation, removing the class-mean direction increased error by only 0.0021 relative to random removal. See version 5 for the full projection diagnostics.
+
+\subsection{World B and the touch channel}
+In the separate static decoding experiment at dimension 16 and normalized noise scale 0.5, raising SIGReg weight from 1 to 10 reduced mean error from 0.0554 to 0.0076 with touch. With touch masked in both training and evaluation, mean error changed from 0.0983 to 0.1012 (20 paired seeds). The main forecasting comparison uses touch. Its near-perfect physics reference should not be extrapolated to other sensing conditions.
+
+\subsection{Earlier Push-T models}
+The expanded CNN experiment in version 5 used 560 training episodes, 3,000 updates, five initialization seeds and a regularization grid extended to 30 and 100. With the selected weights (30 for SIGReg and 10 for VICReg), ordinary noisy error at normalized noise scale 0.5 averaged 42.37\% and 46.14\% on 200 fresh episodes. This static noisy readout differs from the horizon-specific LeWM protocol in policy, data split, input history and metric. The numbers are not a head-to-head comparison.
+\clearpage
+\subsection{World C and long-run reconstruction}
+\paragraph{World C (chaotic regime switching).} The Lorenz-63 system \citep{lorenz1963} with standard parameters, a common DSR benchmark, was integrated with a fourth-order Runge--Kutta scheme (step $0.005$) and sampled every $0.05$ time units. States were standardized and observed through a fixed random two-layer map to $64$ dimensions with noise of scale $0.01$. There is no action. The mode is the lobe, the sign of the first coordinate, and $p\approx\tfrac12$. The two lobes are regimes of one chaotic attractor, not separate basins.
+World~C used $2{,}000$ training trajectories of $100$ steps, batch size $256$ and no action input. We compared VICReg with SIGReg at $\lambda\in\{1,10\}$, each trained with the usual one-step loss or with a ten-step loss: the predictor is applied to its own output ten times, and the errors to the encoded targets are averaged. This is plain unrolling with gradient clipping, not the sparse or generalized teacher forcing used in DSR.
+\paragraph{Long-term behaviour (World C).} Following DSR practice, we encoded $20$ held-out initial states, ran each predictor freely for $5{,}000$ steps with latent coordinates clipped to $[-50,50]$ after each step, and mapped the latents to the Lorenz state with a separately trained decoder. $D_{\mathrm{stsp}}$ is the Kullback--Leibler divergence from the true to the generated state distribution on a $20^3$ grid with additive smoothing of $0.01$ counts. $D_H$ is the Hellinger distance between smoothed power spectra, averaged over coordinates. Two independent sets of true trajectories gave the reference values $D_{\mathrm{stsp}}=0.011$ and $D_H=0.023$. We also report the rate of lobe switches per step, $0.029$ in the true system.
+
+For the ten-step controls at dimension 16 and SIGReg weight 1, we compared observed inputs with a gradient cut, predicted inputs with the same cut, and predicted inputs with full temporal gradients. The cut detaches predictor inputs at transitions 2 through 10. Targets, the first input and the endpoint regularizer retain their gradients. Across 20 seeds mean $D_{\mathrm{stsp}}$ decreased from 4.403 to 0.370 to 0.035. Corresponding $D_H$ values were 0.720, 0.092 and 0.033. The original five-seed controls are shown below. These interventions concern training dynamics and do not establish a mechanism for the contact errors.
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.83\linewidth]{figures/mechanism.pdf}
+\caption{Lorenz-63 training controls at $d=16$ and SIGReg weight 1. Circles show five seeds, lines show their range, and diamonds show means. Horizontal axes use logarithmic scales. Lower is better. Each ten-step condition uses the same loss weights and endpoint regularization.}\label{fig:mechanism}
+\end{figure}
+
+\end{document}

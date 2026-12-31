@@ -1,20 +1,29 @@
-# Noise Stability of Discrete Modes in Gaussian-Regularized JEPA World Models
+# Contact Prediction in JEPA World Models
+### Input Information, Rollout Error and Gaussian Noise
 
-Yoshito Katayama (2026) · [Latest paper and supplement, v5](https://doi.org/10.5281/zenodo.25831176) · [v4](https://doi.org/10.5281/zenodo.25830807) · [v3](https://doi.org/10.5281/zenodo.25830254) · [v2](https://doi.org/10.5281/zenodo.25829342) · [Original preprint](https://doi.org/10.5281/zenodo.25786044)
+Yoshito Katayama (2026) · [Read v6](extension/v6/main.pdf) · [Zenodo v6 and reproducibility archive](https://doi.org/10.5281/zenodo.25832095) · [Rerun the analysis](extension/information/README.md)
 
-**Previously titled** [*Does a Gaussian Latent Blur Contact? Noise Robustness of Discrete Modes in JEPA World Models*](https://doi.org/10.5281/zenodo.25786044). The current paper extends that study with additional training seeds, prediction error analysis and simulated Push-T experiments.
+How much contact uncertainty is already present in a noisy initial observation? We compare the final contact label predicted from the initial observation and known actions with what a probe can read from a learned rollout. A third diagnostic perturbs the **observed future encoding**. That diagnostic has access to information unavailable to a forecaster.
 
-## Research overview
+## Version 6
 
-Can a world model still tell whether two objects are touching when noise perturbs its internal representation? This repository contains the paper, PyTorch code and experimental results for a study of joint-embedding predictive architecture (JEPA) world models.
+- **World B.** On 80,000 trajectories across 20 seeds, a position estimator with known dynamics made 44 errors (0.055%). A probe on nine-step predictions made 2,424 errors (3.030%). The attainable physics reference bounds optimal risk from above in population. The numerical posterior is approximate. Direct neural probes on the initial observation or code plus actions did worse than the rollout. [Paired estimates](extension/information/paired.csv)
+- **Frozen LeWorldModel.** We evaluated the [public Push-T checkpoint](https://huggingface.co/quentinll/lewm-pusht/tree/22b330c28c27ead4bfd1888615af1340e3fe9052) on 2,000 simulated episodes under a custom policy. At three prediction steps, balanced error was 21.94% for the forecast and 16.10% for the noisy target with ridge readout. At one step, the interval for the difference included zero. This comparison does not measure optimal predictability from pixels. [Readout results](extension/information/lewm.csv)
+- **Scope.** The main comparisons concern the fitted forecasting and decoding pipeline. They cannot locate irreversible information loss in the encoder or predictor. The two experiments use different contact definitions and metrics.
 
-We apply Borell’s noise-stability theorem to a standard Gaussian representation with independent isotropic Gaussian noise of scale τ. For two equally likely modes, the lowest possible decoding error is arctan(τ)/π, regardless of the number of latent dimensions.
+[World B seed-level errors and LeWM comparisons](extension/v6/figures/comparison.pdf)
 
-We then test learned representations in four simulated environments, including Lorenz-63 and image-based Push-T. In one pushing experiment, contact error averaged **3.03% after nine prediction steps** versus **0.545% with independent Gaussian noise** calibrated to the same residual energy. The difference illustrates why noise sensitivity and prediction accuracy need separate measurements.
+The code is MIT licensed. The manuscript and typesetting files in extension/v6 and extension/paper are © 2026 Yoshito Katayama, all rights reserved. Author contributions and AI assistance are described in the paper.
+
+## Publication history
+
+Versions 2–5 appeared as *Noise Stability of Discrete Modes in Gaussian-Regularized JEPA World Models*. The [original preprint](https://doi.org/10.5281/zenodo.25786044) was titled *Does a Gaussian Latent Blur Contact? Noise Robustness of Discrete Modes in JEPA World Models*. All versions belong to the same study.
+
+[Version 5](https://doi.org/10.5281/zenodo.25831176) · [Version 4](https://doi.org/10.5281/zenodo.25830807) · [Version 3](https://doi.org/10.5281/zenodo.25830254) · [Version 2](https://doi.org/10.5281/zenodo.25829342)
 
 ## Version 5
 
-[Read the paper](extension/paper/main.pdf) or follow the [reproduction instructions](extension/README.md). The manuscript and its typesetting files in extension/paper are © 2026 Yoshito Katayama, all rights reserved. The repository's MIT license applies to the code.
+[Read version 5](extension/paper/main.pdf) or follow the [reproduction instructions](extension/README.md). The manuscript and its typesetting files in extension/paper are © 2026 Yoshito Katayama, all rights reserved. The repository's MIT license applies to the code.
 
 The [extended Push-T search](extension/pusht/boundary_README.md) adds 20 fits at weights 30 and 100. Validation selected 30 for SIGReg and 10 for VICReg. On 200 fresh test episodes, mean noisy contact error at these weights was 42.37% and 46.14%, respectively. All four paired intervals comparing weights 30 and 100 with 10 included zero. See [Table 8 and seed-level estimates](extension/pusht/boundary_summary.csv).
 
@@ -26,7 +35,7 @@ The [Push-T follow-up](extension/pusht/README.md) covers 40 training runs. It co
 
 Selected World A–C contrasts cover 20 seeds. [Seed-level results](extension/seeds.csv) and [paired comparisons](extension/effects.csv) distinguish the pooled estimates from the added seeds. In World B, nine-step predictions yielded 3.03% mean contact error versus 0.545% with energy-matched isotropic noise. In the original short Push-T experiment, neither noisy image probe beat the constant baseline on average. The five image runs per method share a single set of episodes.
 
-Yoshito Katayama conceived and directed the study, proposed the connection to dynamical systems reconstruction, and directed the follow-up investigations into training horizon, prediction errors, seed variation and image inputs. The paper details author contributions and AI assistance on page 19.
+Yoshito Katayama conceived and directed the study, proposed the connection to dynamical systems reconstruction, and directed the follow-up investigations into training horizon, prediction errors, seed variation and image inputs. Version 5 details author contributions and AI assistance on pages 19–20.
 
 ## Reproducing version 2
 
