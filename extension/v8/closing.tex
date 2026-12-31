@@ -1,0 +1,17 @@
+\section{Discussion}
+Training on predicted inputs reduced contact error even when gradients could not pass through those inputs. Restoring temporal gradients yielded a smaller additional reduction. This pattern is consistent with a benefit from practicing on states encountered during forecasting. We did not measure the change in the training distribution directly. The intervention can also change the representation learned by the encoder.
+
+The recurrent classifier highlights a limitation of a feedforward baseline. A shared transition can exploit the order of the actions even when the only supervision is the final contact label. Its result depends on access to that label during training. JEPA learns from intermediate observations and is evaluated through a separately fitted readout. The comparison evaluates two complete pipelines and cannot identify an intrinsic information advantage of either latent state.
+
+The task has deterministic dynamics, one moving block and a noisy touch cue. We have not established whether the improvement survives removal of that cue. Longer action sequences also change class prevalence and the chance of reaching a wall. Results at different horizons reflect those changes as well as accumulated prediction error. The evidence concerns a single simulated task and does not establish improved robot planning or generalization to other world models.
+
+\section*{Data and code}
+The accompanying archive contains the simulator, training scripts, seed-level errors and analysis code. The \href{https://doi.org/10.5281/zenodo.25831176}{companion study} reports the Gaussian noise theorem, a synthetic mode experiment and earlier Push-T experiments. The \href{https://doi.org/10.5281/zenodo.25832603}{archived controls} include the feedforward and detached comparisons.
+
+\section*{Contributions and disclosures}
+Yoshito Katayama formulated the research question, directed the experimental comparisons and identified the need for a supervised model that advances one action at a time. He proposed evaluating horizons beyond the training window and narrowing the claim to the effect of feedback within JEPA. Claude assisted with English translation. Codex assisted with experimental design, implementation, execution, analysis, writing and preparation of the figure and reproducibility materials. The author reports no external funding or conflicts of interest.
+
+\bibliographystyle{unsrtnat}\bibliography{refs}
+\appendix
+\input{noise}
+\end{document}

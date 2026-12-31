@@ -1,0 +1,15 @@
+\section{Perturbing the observed future code}\label{sec:noise}
+We tested whether independent noise of comparable energy produces the same contact error as a learned rollout. For each JEPA and seed, let $z_9=E(O_9)$ and let $\hat z_9$ be the predicted code. We estimated a scale on the 4,000 calibration trajectories,
+\[
+ \sigma^2=\frac{1}{4000d}\sum_i\|\hat z_{9,i}-z_{9,i}\|^2.
+\]
+We fitted separate readouts to the prediction, the observed code and $z_9+\sigma\xi$ with independent standard Gaussian coordinates in $\xi$. We used the same standardization protocol, readout architecture and fitting and test splits. Only the prediction is available at forecast time.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}\toprule
+Training & Mean $\sigma$ & Observed (\%) & Noisy (\%) & Predicted (\%)\\\midrule
+One step &0.4253&0.008&0.545&3.030\\
+Unrolled &0.2065&0.005&0.014&1.701\\\bottomrule
+\end{tabular}
+\end{center}
+The mean prediction error exceeded the noisy-code error by 2.485 percentage points for one-step training and 1.688 points for unrolled training. Each difference was positive in every seed. The scalar calibration matches average squared deviation in expectation on the calibration distribution. It does not preserve how errors depend on state, direction or action history. Each model has its own encoder and calibration scale, so the two noisy-code rates cannot isolate a change in robustness to a common perturbation.

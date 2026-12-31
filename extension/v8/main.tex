@@ -1,0 +1,51 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,graphicx,booktabs,microtype,xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
+
+\title{\bfseries Training Through Predictions Improves Contact Forecasting in a JEPA World Model}
+\author{Yoshito Katayama\\[2pt] {\small Undergraduate Student, Keio University, Tokyo, Japan}\\ {\small Correspondence: \href{mailto:yoshito0505@keio.jp}{yoshito0505@keio.jp}; ORCID: \href{https://orcid.org/0009-0005-5842-2438}{0009-0005-5842-2438}}}
+\setlength{\belowcaptionskip}{5pt}
+\date{}
+\begin{document}\maketitle
+\input{abstract}
+\section{Introduction}
+A learned simulator can predict the next state accurately when it starts from an observation, yet drift when it starts from its own prediction. In a pushing task, a small error in the gap between the pusher and block can change whether a later action makes contact. Does training on predicted states improve a joint-embedding predictive architecture (JEPA) when it must forecast this discrete event?
+
+We study a one-dimensional pusher with known future actions. Our central comparison keeps the evaluation procedure fixed and changes how the predictor receives inputs during training. Two further comparisons help interpret the result. First, giving the model ten observed transitions controls for the number of targets per update. Second, stopping gradients through intermediate inputs separates exposure to predicted states from the effect of backpropagating through them.
+
+A direct classifier that sees all actions at once lacks the sequential structure of the predictor. We therefore train a second supervised model with the same encoder and recurrent transition as the JEPA. This comparison asks what a task-specific learner can achieve with the same initial observation, actions and training trajectories. We also test forecast horizons beyond the training window, distinguishing the performance of a fixed contact readout from that of a newly fitted readout.
+
+\section{Related work}
+JEPA predicts the representation of a future observation \citep{lecun2022path}. LeJEPA \citep{balestriero2025lejepa} regularizes the projected feature distribution toward a Gaussian, and LeWorldModel \citep{maes2026lewm} applies this approach to action-conditioned prediction from images. We keep this regularization fixed throughout the JEPA comparisons. Unlike a comparison of variance and covariance penalties such as VICReg \citep{bardes2022vicreg}, the intervention concerns which states enter the transition. ContactWorld \citep{zhang2026contactworld} studies vision and tactile representations for manipulation. Our binary contact channel provides a simpler test of whether a learned rollout preserves a decision over time.
+
+The pushforward trick of \citet{brandstetter2022} exposes a solver to its own predictions while limiting gradient propagation. \citet{list2024} distinguish exposure to predicted inputs from differentiating through earlier predictions. We adapt that distinction to a latent predictor with a loss at every transition. In dynamical systems reconstruction, long-run behavior can diverge from local predictive accuracy \citep{durstewitz2026position}, and generalized teacher forcing mixes observed and generated states during training \citep{hess2023generalized}. Here we test a finite-horizon event under specified actions.
+
+\section{Task and training}
+\subsection{One-dimensional pushing}
+\input{task}
+For horizon $H$, all forecasters receive only the initial observation $O_0$ and actions $a_0,\ldots,a_{H-1}$ at test time. The label is $C_H$, contact at the final instant. Earlier contact followed by separation counts as a negative example. The metric is the fraction of incorrect binary decisions.
+
+\subsection{Training the latent predictor}
+The encoder $E$ maps observations to $d=16$ coordinates. A shared transition $f(z,a)=z+g([z,a])$ takes one scalar action at a time. Both $E$ and $g$ have two hidden layers of 128 GELU units. We write $z_k=E(O_k)$ with indices relative to a training window of length $L$. The objective is
+\[
+ \mathcal L_L=\frac{1}{Ld}\sum_{k=0}^{L-1}\|f(u_k,a_k)-z_{k+1}\|^2
+      +10\,\mathrm{SIGReg}([z_0,z_L]).
+\]
+The regularizer uses both endpoints of each window, 64 random directions and ten frequencies from 0.25 to 4. Gradients reach the encoded targets. For one-step training, $L=1$ and $u_0=z_0$. For $L=10$ we compare observed inputs $u_k=z_k$ with feedback from predictions, $u_0=z_0$ and $u_k=f(u_{k-1},a_{k-1})$ for $k>0$. In two additional conditions we detach $u_1,\ldots,u_9$ from the gradient computation. The targets, first input and endpoint regularization remain differentiable.
+
+Each seed supplies 20,000 training episodes of 12 transitions. We sample episodes with replacement and starting indices uniformly from $0$ through $12-L$. All ten-step conditions share initialization, sampled windows and regularization directions within seed. We use 3,000 AdamW updates, batch size 512, weight decay $10^{-4}$ and a one-cycle schedule peaking at 0.002. Matching updates leaves different compute costs and different transition weighting between window lengths.
+
+\subsection{Supervised comparisons}
+The recurrent classifier uses the same $E$ and $f$, with the same initialization per seed. Starting from $E(O_0)$, it applies $f$ to its own state and the next action nine times. A scalar affine head on the final state gives a logit. We optimize the entire network by binary cross-entropy on $C_9$ only, with no latent loss, intermediate supervision or simulator equations. The classifier has 47,921 parameters, including 17 in the head. A separate feedforward classifier uses the standardized initial observation concatenated with nine actions and three hidden layers of 256 GELU units. Both supervised models use the same training episodes, optimizer settings and update count as JEPA. Each receives 20,000 terminal labels. JEPA uses intermediate observations during training and a separate labeled set for its readout. This difference limits comparisons of sample efficiency.
+
+\subsection{Evaluation and uncertainty}
+Each of 20 seeds has 12,000 evaluation episodes disjoint from training. The first 4,000 support the noise diagnostic in Appendix~\ref{sec:noise}, the next 4,000 fit the JEPA readout and the last 4,000 are common test cases. We freeze each JEPA, roll forward from the initial observation and train a classifier on the predicted terminal code. We standardize on the fitting subset and use two hidden layers of 64 GELU units, 500 Adam updates at 0.003 and batches of 1,024 sampled with replacement. All classifiers threshold logits at zero. The recurrent supervised model uses its own trained head.
+
+On an independent set of 20-transition episodes with the same split sizes, we evaluate horizons 9, 15 and 20 on shared trajectories. We first keep all step-nine readouts fixed. We then refit only the JEPA readouts at each horizon using the new fitting split. The first analysis tests transfer without additional labels. The second allows horizon-specific supervision and measures how readily a new classifier can decode the predicted states.
+
+We report mean error and paired differences across seeds. Percentile intervals resample the 20 seed indices together across conditions 100,000 times. Intervals are marginal and exploratory. The original nine-step test set had already been examined. The independent trajectories provide a separate check.
+\input{findings}
+\input{closing}

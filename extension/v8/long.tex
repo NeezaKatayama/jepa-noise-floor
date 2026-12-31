@@ -1,0 +1,15 @@
+\subsection{Forecasting beyond the training window}
+\begin{table}[htbp]\centering\small
+\caption{Independent episodes. The two JEPA columns give mean error (\%). Differences are unrolled minus one-step error in percentage points. Each row uses 80,000 test examples. Horizons share episodes.}
+\label{tab:long}
+\input{longtable}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.97\linewidth]{figures/horizons.pdf}
+\caption{JEPA contact error on longer episodes with pointwise 95\% seed bootstrap intervals. The fixed readout uses only labels at step nine of the original fitting set. Refitted readouts use labels at the indicated horizon from a separate fitting set.}
+\label{fig:long}
+\end{figure}
+
+\input{interpret}
+The recurrent supervised classifier, trained only for the ninth action, reached 0.856\%, 15.365\% and 28.681\% error at horizons 9, 15 and 20 with its original head. This sharp rise limits what the nine-step result tells us about transferring a terminal decision rule. We did not train a supervised model with labels at multiple horizons. The feedforward baseline expects exactly nine actions and was excluded from this test.

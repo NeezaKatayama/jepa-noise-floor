@@ -1,11 +1,24 @@
-# Contact Prediction in JEPA World Models
-### Input Information, Rollout Error and Gaussian Noise
+# Training Through Predictions Improves Contact Forecasting in a JEPA World Model
 
-Yoshito Katayama (2026) · [Read v7](extension/v7/main.pdf) · [Zenodo v7 and reproducibility archive](https://doi.org/10.5281/zenodo.25832603) · [Rerun the analysis](extension/v7/README.md)
+Yoshito Katayama (2026) · [Read v8](extension/v8/main.pdf) · [Zenodo v8 and reproducibility archive](https://doi.org/10.5281/zenodo.25836671) · [Reproduce the results](extension/v8/README.md)
 
-How much contact uncertainty is already present in a noisy initial observation? We compare the final contact label predicted from the initial observation and known actions with what a probe can read from a learned rollout. A third diagnostic perturbs the **observed future encoding**. That diagnostic has access to information unavailable to a forecaster.
+Training a JEPA on its own predictions improved contact forecasting in a one-dimensional pushing task. At step nine, error fell from **3.030% to 1.701%** across 20 seeds and 80,000 shared test cases. A recurrent classifier with the same encoder and transition trained directly on terminal labels achieved **0.778%**. The supervision differs across these two approaches.
+
+## Version 8
+
+On independent episodes, the benefit of training JEPA through ten predictions persisted beyond the training window. The table uses each model’s original step-nine readout without retraining.
+
+| Forecast horizon | One-step JEPA | Unrolled JEPA |
+|---|---:|---:|
+| 9 actions | 3.023% | 1.749% |
+| 15 actions | 6.574% | 1.975% |
+| 20 actions | 10.734% | 2.310% |
+
+The unrolled model also had lower error with separately refitted readouts. These tests use a noisy touch cue and simulated dynamics. [Seed-level counts](extension/v8/counts.csv) · [Paired intervals](extension/v8/paired.csv) · [Horizon comparison](extension/v8/figures/horizons.pdf)
 
 ## Version 7
+
+[Previous paper](extension/v7/main.pdf) · [Archive](https://doi.org/10.5281/zenodo.25832603) · [Reproduction guide](extension/v7/README.md)
 
 How the model trains changes the ranking of contact forecasters. With the same 20,000 World B training episodes per seed, a supervised classifier beats the one-step JEPA pipeline. A JEPA trained through its own predictions beats both. All models face the same nine-action test, with 4,000 test cases per seed across 20 seeds.
 
@@ -35,7 +48,7 @@ The code is MIT licensed. The manuscript and typesetting files in extension/v6 a
 
 ## Publication history
 
-Versions 2–5 appeared as *Noise Stability of Discrete Modes in Gaussian-Regularized JEPA World Models*. The [original preprint](https://doi.org/10.5281/zenodo.25786044) was titled *Does a Gaussian Latent Blur Contact? Noise Robustness of Discrete Modes in JEPA World Models*. All versions belong to the same study.
+Versions 6–7 appeared as *Contact Prediction in JEPA World Models: Input Information, Rollout Error and Gaussian Noise*. Versions 2–5 appeared as *Noise Stability of Discrete Modes in Gaussian-Regularized JEPA World Models*. The [original preprint](https://doi.org/10.5281/zenodo.25786044) was titled *Does a Gaussian Latent Blur Contact? Noise Robustness of Discrete Modes in JEPA World Models*. All versions belong to the same study.
 
 [Version 5](https://doi.org/10.5281/zenodo.25831176) · [Version 4](https://doi.org/10.5281/zenodo.25830807) · [Version 3](https://doi.org/10.5281/zenodo.25830254) · [Version 2](https://doi.org/10.5281/zenodo.25829342)
 
