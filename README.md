@@ -1,16 +1,32 @@
-# Does a Gaussian Latent Blur Contact?
+# Noise Stability of Discrete Modes in Gaussian-Regularized JEPA World Models
 
-Code and results for the preprint *Does a Gaussian Latent Blur Contact? Noise Robustness of Discrete Modes in JEPA World Models* (Yoshito Katayama, 2026).
+Yoshito Katayama (2026) · [Revised paper and supplement, v2](https://doi.org/10.5281/zenodo.25829342) · [Original preprint](https://doi.org/10.5281/zenodo.25786044)
 
 If the latent of a JEPA world model is exactly isotropic Gaussian and is read through Gaussian noise of scale τ, no encoder or decoder can identify a binary mode with an error below a floor that does not depend on the latent dimension. For balanced modes the floor is arctan(τ)/π. The experiments test when trained encoders approach this floor and when they escape it.
 
-## Setup
+## Reproducing the revision
+
+The [supplement](supplement/README.txt) contains the unpacked Zenodo archive. The root scripts reproduce the original study. To regenerate the revised analyses from saved runs, use a Python 3.13 environment with NumPy, SciPy, PyTorch and Matplotlib. The verification run used versions 2.2.4, 1.16.0, 2.16.0 and 3.10.1, respectively. The archived requirements retain the original pins.
+
+    cd supplement
+    python analysis.py
+    python summarize.py
+    python plot.py
+    cd lorenz
+    python check.py
+    python report.py
+
+- **World A.** [PCA and probe diagnostics](tex/figures/fig5.pdf) show how the learned mode direction aligns with principal components at 16 dimensions. [Paired contrasts](supplement/contrasts.csv) include seed-level differences and bootstrap intervals.
+- **World B.** The touch ablation below compares the effects of regularization with and without the touch channel.
+- **World C.** The [Lorenz-63 controls](supplement/lorenz/README.txt) use five training conditions and five matched seeds at 16 dimensions and SIGReg weight 1. With temporal gradients cut, feeding back predictions improved both distribution and spectrum errors. Restoring temporal gradients improved both further. Each primary paired comparison gave a two-sided sign-test p-value of 0.0625. These exploratory results do not establish distribution shift as the mechanism. See the [figure](tex/figures/mechanism.pdf), [paired effects](supplement/lorenz/effects.csv) and [comparison with archived runs](supplement/lorenz/replication.csv).
+
+## Original study setup
 
     pip install -r requirements.txt
 
-A CPU is enough. Everything takes about two hours on two cores.
+A CPU is enough. The original sweep takes about two hours on two cores.
 
-## Reproduce
+## Reproduce the original study from the repository root
 
 Remove or rename the included `b?.jsonl`, `c?.jsonl` and `d?.jsonl` before a full re-run, because the scripts append to them.
 
@@ -42,4 +58,4 @@ SIGReg here is a compact reimplementation, not the reference code.
 
 ## Use of generative AI
 
-The author reports that Claude (Anthropic) was used only to translate the original manuscript into English. The earlier statement attributing the study code to Claude was incorrect. Codex assisted with subsequent revisions to the manuscript and this README and wrote and ran the additional Appendix A experiment using the existing training code.
+The author reports that Claude (Anthropic) was used only to translate the original manuscript into English. The earlier statement attributing the study code to Claude was incorrect. Codex assisted with manuscript and documentation revisions, implementation and execution of the additional experiments, and analysis of the results.
