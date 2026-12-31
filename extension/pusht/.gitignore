@@ -1,0 +1,3 @@
+*.pt
+weights/
+__pycache__/

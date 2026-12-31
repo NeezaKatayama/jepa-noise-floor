@@ -1,16 +1,20 @@
 # Noise Stability of Discrete Modes in Gaussian-Regularized JEPA World Models
 
-Yoshito Katayama (2026) · [Latest paper and supplement, v3](https://doi.org/10.5281/zenodo.25830254) · [v2](https://doi.org/10.5281/zenodo.25829342) · [Original preprint](https://doi.org/10.5281/zenodo.25786044)
+Yoshito Katayama (2026) · [Latest paper and supplement, v4](https://doi.org/10.5281/zenodo.25830807) · [v3](https://doi.org/10.5281/zenodo.25830254) · [v2](https://doi.org/10.5281/zenodo.25829342) · [Original preprint](https://doi.org/10.5281/zenodo.25786044)
 
 If the latent of a JEPA world model is exactly isotropic Gaussian and is read through Gaussian noise of scale τ, no encoder or decoder can identify a binary mode with an error below a floor that does not depend on the latent dimension. For balanced modes the floor is arctan(τ)/π. The experiments test when trained encoders approach this floor and when they escape it.
 
-## Version 3
+## Version 4
 
 [Read the paper](extension/paper/main.pdf) or follow the [reproduction instructions](extension/README.md). The manuscript and its typesetting files in extension/paper are © 2026 Yoshito Katayama, all rights reserved. The repository's MIT license applies to the code.
 
-Selected World A–C contrasts now cover 20 seeds. [Seed-level results](extension/seeds.csv) and [paired comparisons](extension/effects.csv) distinguish the pooled estimates from the added seeds. In World B, nine-step predictions yielded 3.03% mean contact error versus 0.545% with energy-matched isotropic noise. In simulated Push-T, neither noisy image probe beat the constant baseline on average. The five image runs per method share a single set of episodes.
+The [Push-T follow-up](extension/pusht/README.md) covers 40 training runs. It compares 140 and 560 training episodes, 600 and 3,000 updates, and three regularization weights. Both methods selected weight 10 on validation data. On 200 new test episodes, mean noisy contact error was 43.94% for SIGReg and 46.73% for VICReg, compared with 47.59% for constant non-contact predictions. Both paired intervals against the constant classifier included zero. See [Table 7 results](extension/pusht/summary.csv) and [paired changes](extension/pusht/changes.csv).
 
-Yoshito Katayama conceived and directed the study, proposed the connection to dynamical systems reconstruction, and directed the follow-up investigations into training horizon, prediction errors, seed variation and image inputs. The paper details author contributions and AI assistance on page 18.
+## Earlier experiments
+
+Selected World A–C contrasts cover 20 seeds. [Seed-level results](extension/seeds.csv) and [paired comparisons](extension/effects.csv) distinguish the pooled estimates from the added seeds. In World B, nine-step predictions yielded 3.03% mean contact error versus 0.545% with energy-matched isotropic noise. In the original short Push-T experiment, neither noisy image probe beat the constant baseline on average. The five image runs per method share a single set of episodes.
+
+Yoshito Katayama conceived and directed the study, proposed the connection to dynamical systems reconstruction, and directed the follow-up investigations into training horizon, prediction errors, seed variation and image inputs. The paper details author contributions and AI assistance on page 19.
 
 ## Reproducing version 2
 
