@@ -1,0 +1,72 @@
+\begin{abstract}
+Can a world model predict contact as reliably as a classifier trained directly on the initial observation and actions? In a one-dimensional pushing task, we train both approaches on the same 20,000 episodes per seed and evaluate contact after nine actions. Across 20 seeds and 80,000 test trajectories, a supervised classifier makes 2.525\% errors, compared with 3.030\% for a joint-embedding predictive architecture (JEPA) trained one step at a time. Training through ten successive predictions reduces error to 1.701\%. Using observed inputs at all ten steps gives 2.835\%. A separate estimator with known dynamics reaches 0.055\%, indicating how much the inputs permit. We also compare a frozen LeWorldModel forecast with an observed future encoding perturbed by independent Gaussian noise calibrated to forecast error. At three steps on Push-T, the forecast has 5.84 percentage points higher balanced contact error under a custom policy. On the original expert data with the published normalization procedure, the difference is $-0.46$ points (95\% group bootstrap interval $[-2.92,1.79]$). The advantage of multi-step training in the synthetic task and the sensitivity of the image-model comparison to evaluation conditions warrant separate conclusions.
+\end{abstract}
+\noindent\textbf{Keywords} \quad world models, contact prediction, JEPA, noise stability, Push-T
+\section{What can be predicted before contact?}
+Consider a pusher moving toward a block. With a noisy view of the initial gap and a specified action sequence, can we tell whether the pusher will touch the block nine steps later? If the initial observation leaves several plausible gaps, even exact dynamics can give an uncertain answer. Conversely, a forecast can be wrong even when those inputs almost determine the outcome. We first measure what a physics-based rule can recover. We then ask whether an trajectory-matched supervised model beats a learned rollout, and whether training through predictions changes that ranking.
+
+A joint-embedding predictive architecture (JEPA) forecasts the encoding of a future observation \citep{lecun2022path}. LeJEPA encourages approximately Gaussian features through sketched isotropic Gaussian regularization (SIGReg) \citep{balestriero2025lejepa}. LeWorldModel (LeWM) uses this idea to learn action-conditioned dynamics from pixels \citep{maes2026lewm}. For such models, three experiments answer different questions.
+\begin{enumerate}
+\item Given the initial observation and actions, how small an error can a concrete estimator achieve?
+\item How well does a specified probe recover the label from a learned rollout?
+\item Given the observed future encoding, how well does the same probe architecture tolerate independent noise of comparable energy?
+\end{enumerate}
+Only the first two are forecasting tasks. The third has access to a future observation. It is informative about the perturbation model, but cannot serve as an attainable forecast baseline. We retain the environment names from the earlier versions for reproducibility. World~B provides known dynamics. Push-T provides a separate test with a public image model. The auxiliary Gaussian representation experiment and Lorenz controls are summarized in the appendices.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/comparison.pdf}
+\caption{Left, World B error across 20 seeds (dots) and means (diamonds). Cut indicates detached intermediate inputs. Right, paired differences in balanced error for a frozen LeWM ridge probe at one and three steps. Bars are 95\% intervals from resampling test episodes under the custom policy and initial-state groups under the expert policy. Positive values favour the noisy future encoding.}
+\label{fig:overview}
+\end{figure}
+
+\input{related}
+\section{A forecasting benchmark with known dynamics}
+\subsection{Inputs and attainable error}
+In World~B two independent uniform draws on $[-0.8,0.8]$ are sorted into a pusher position $x_0$ and a block position $y_0$. With probability 0.35 the pusher is placed at the block. For nine actions $a_t$ we use
+\[
+ x_{t+1}=\operatorname{clip}(x_t+0.12a_t,-1,1),\quad
+ y_{t+1}=\max(y_t,x_{t+1}),\quad C_t=\mathbf{1}\{y_t-x_t<10^{-6}\}.
+\]
+Actions are independent of the initial state. They are clipped to $[-1,1]$ after adding independent Gaussian fluctuations of standard deviation 0.7 to a shared drift drawn with equal probability from $U[0.2,0.8]$ or $U[-0.3,0.3]$. Each position $u$ produces a 32-pixel vector with entries $\exp(-(g_j-u)^2/(2\cdot0.12^2))$ on a uniform grid spanning $[-1.2,1.2]$. The two vectors and the binary touch reading form a 65-dimensional observation with independent Gaussian noise of standard deviation 0.02 on every entry.
+
+Write $I=(O_0,a_{0:8})$, $\eta(I)=\Pr(C_9=1\mid I)$ and $R(g)=\Pr(g(I)\ne C_9)$. For a fixed trained model and probe let $g_{\rm roll}$ denote their composition. For any decision rule $b$ using only $I$ at prediction time,
+\begin{align}
+ R^*&=\inf_g R(g)=\mathbb E\min\{\eta(I),1-\eta(I)\}\le R(b),\\
+ R(g_{\rm roll})-R^*&\ge R(g_{\rm roll})-R(b).\label{eq:gap}
+\end{align}
+The expression for the minimum follows by choosing the more likely label at each input. The inequality follows by including $b$ among candidate rules. This elementary argument avoids relying on a claim of numerical optimality. Its empirical counterpart is subject to sampling error. The bound concerns the whole fitted system, including its readout. It does not imply irreversible loss in the latent representation.
+
+\paragraph{Constructive estimator.}
+We estimate each position by least squares, starting at the brightest pixel and taking five Gauss--Newton steps clipped to the initial support. If the touch reading exceeds 0.5 or the fitted positions violate their ordering, we set both to their average. We propagate the fitted positions through the known equations and threshold the final gap. No later observation or latent state enters this rule. It has privileged knowledge of the simulator, so the comparison measures what the input permits, not the relative sample efficiency of two learners.
+
+\paragraph{Numerical posterior check.}
+The action sequence does not update the initial state prior. For each candidate initial $x$, the final gap is determined by the larger of $y_0$ and the maximum pusher position along the path, minus $x_9$. We integrate the rendered-image likelihood over the ordered initial positions, using a separate diagonal component for initial contact. Appendix~\ref{app:grid} details numerical approximations. We report both the mean posterior minority probability and the test error of the resulting decisions. Neither is an exact evaluation of $R^*$.
+
+\subsection{Matched tests of the learned predictor}
+We repeated the version 5 configuration with touch, latent dimension 16 and SIGReg weight 10. Both the encoder and residual predictor use two hidden layers of 128 GELU units. We trained on 20,000 episodes per seed with AdamW for 3,000 updates, batch size 512 and a one-cycle schedule peaking at 0.002. The one-step mean squared latent loss is combined with SIGReg on the two endpoints (64 random directions, ten frequencies from 0.25 to 4). The same encoder supplies the target with gradients enabled.
+
+Each seed has 12,000 separate evaluation trajectories, divided equally among residual calibration, probe fitting and testing. We fit a new binary classifier to each input, using two hidden layers of 64 GELU units, 500 Adam updates at 0.003, batch size 1,024 with replacement, and standardization fitted on the probe-training set. We reset the probe seed for each input. Input dimensions can change the number of random draws during initialization. Besides the forecast $\hat z_9$, we test actions alone, the concatenation of actions and $O_0$, and the concatenation of actions and $z_0$. All use the same true final labels.
+
+\begin{table}[htbp]\centering\small
+\caption{World B. Error across 20 independent seed indices, each with 4,000 test trajectories. SD describes variation across seeds in percentage points. Inputs above the rule are available at forecast time. The two final rows use the future frame.}
+\label{tab:main}
+\begin{tabular}{lrr}\toprule
+Decision rule or probe input & Mean error (\%) & SD (pp)\\\midrule
+Actions only &16.116&0.701\\
+Initial observation and actions &5.033&0.387\\
+Initial encoding and actions &4.289&0.293\\
+Nine-step prediction (one-step training) &3.030&0.452\\
+Fitted positions and known dynamics &0.055&0.041\\
+Posterior decision, fine grid &0.054&0.041\\\midrule
+Observed final encoding &0.008&0.018\\
+Observed final encoding with isotropic noise &0.545&0.400\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What accounts for the gap?}
+The physics estimator misclassified 44 of 80,000 trajectories and the forecast probe misclassified 2,424. The paired difference was 2.975 percentage points (95\% percentile interval $[2.783,3.170]$). It was positive in all 20 seeds. The fine-grid decision misclassified 43 trajectories and its estimated mean posterior minority probability was 0.0557\%. Thus the gap in Eq.~\eqref{eq:gap} can be demonstrated empirically with a simple plug-in rule, even if the posterior approximation is imperfect.
+
+The one-step model with its forecast probe also beat the raw-input and initial-code probes in all 20 seeds. Its mean changes were $-2.003$ and $-1.259$ points, respectively. Propagating an encoded state can make contact easier for a small classifier to read, even when the resulting pipeline falls short of the physics reference. To isolate an encoder loss one would need stronger decoders or independent bounds on optimal risk conditional on the code.
+
+We resampled paired seed indices 100,000 times, retaining all conditions together. The intervals are exploratory and unadjusted. These test trajectories were examined in earlier versions and in a pilot of the position estimator. This is an analysis of an existing result, with new controls on the same cases. The repeated rollout and isotropic error rates matched the archived values for each seed.
+\input{controls}

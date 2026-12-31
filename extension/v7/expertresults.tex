@@ -1,0 +1,21 @@
+The 18,685 trajectories formed 185 groups. The split used 37, 74 and 74 groups respectively (444, 888 and 888 windows). Across 2,336,736 action rows, means were $(-0.007813,0.006861)$ and standard deviations $(0.208467,0.206749)$. At one and three steps, test contact prevalence was 47.86\% and 50.68\%. The calibration RMS values were 0.086 and 0.167. On test examples the forecast and noisy target had RMS deviations of 0.088 and 0.086 at one step and 0.184 and 0.167 at three. Calibration matches noise energy in expectation on the calibration distribution. The difference on test examples is material at three steps.
+
+\begin{table}[htbp]\centering\small
+\caption{Expert demonstrations. Balanced error (\%) with the same frozen checkpoint and newly fitted probes. The last column gives forecast minus noisy-target error in percentage points with paired 95\% intervals. We resample 74 test groups 10,000 times, retaining all windows in each sampled group and recomputing both class denominators.}
+\label{tab:expert}
+\begin{tabular}{llrrrrl}\toprule
+Steps & Probe & Clean & Noisy & Forecast & Actions & Difference [95\% interval]\\\midrule
+1 & Ridge &17.36&18.04&18.02&50.10&$-0.02\ [-1.53,1.44]$\\
+1 & MLP &20.61&21.50&21.39&25.21&$-0.11\ [-2.29,2.07]$\\
+3 & Ridge &17.38&18.85&18.39&53.19&$-0.46\ [-2.92,1.79]$\\
+3 & MLP &18.44&19.68&20.88&21.51&$\phantom{-}1.20\ [-1.60,3.91]$\\\bottomrule
+\end{tabular}
+\end{table}
+
+The positive three-step ridge contrast under the custom policy did not recur on expert windows. Both expert ridge intervals include zero. This leaves uncertainty about small differences. The action-only neural probe achieved 21.51\% at three steps, close to the forecast neural probe. The structure of the expert commands makes them a strong source of label information.
+
+\paragraph{Checks on normalization and noise.}
+Changing only action standardization to the expert calibration subset and recalibrating noise gave three-step ridge errors of 17.81\% on predictions and 19.30\% on noisy targets. Across 20 additional noise draws with refitting, mean three-step noisy-target errors were 18.58\% with full-column normalization and 18.98\% with local normalization. Neither setting recovered the custom-policy pattern.
+
+\paragraph{Replay accuracy.}
+Across all replayed prefixes, the median within-window maximum absolute position discrepancy (including the prefix) was below 0.00002 simulator units, but the largest was 4.70. The largest circular angle discrepancy was 0.053 radians after rounding up. Small state errors can still change a collision label. In a post hoc check we retained windows with discrepancies below 0.001 in every state coordinate throughout replay, leaving 420 calibration, 804 fitting and 756 test windows. After recalibration and refitting, the three-step ridge contrast was $0.06$ points $[-1.86,2.12]$. The one-step difference rose to $1.82$ points $[0.29,3.39]$. Filtering changes the sample, probe fits and noise realization together. We therefore treat the short-horizon finding as sensitive to the protocol.

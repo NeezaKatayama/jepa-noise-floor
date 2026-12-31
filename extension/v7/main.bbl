@@ -1,0 +1,75 @@
+\begin{thebibliography}{13}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[LeCun(2022)]{lecun2022path}
+Yann LeCun.
+\newblock A path towards autonomous machine intelligence.
+\newblock OpenReview preprint, version 0.9.2, 2022.
+
+\bibitem[Balestriero and LeCun(2025)]{balestriero2025lejepa}
+Randall Balestriero and Yann LeCun.
+\newblock {LeJEPA}: Provable and scalable self-supervised learning without the heuristics.
+\newblock \emph{arXiv preprint arXiv:2511.08544}, 2025.
+
+\bibitem[Maes et~al.(2026)Maes, Le~Lidec, Scieur, LeCun, and Balestriero]{maes2026lewm}
+Lucas Maes, Quentin Le~Lidec, Damien Scieur, Yann LeCun, and Randall Balestriero.
+\newblock {LeWorldModel}: Stable end-to-end joint-embedding predictive architecture from pixels.
+\newblock \emph{arXiv preprint arXiv:2603.19312}, 2026.
+
+\bibitem[Bardes et~al.(2022)Bardes, Ponce, and LeCun]{bardes2022vicreg}
+Adrien Bardes, Jean Ponce, and Yann LeCun.
+\newblock {VICReg}: Variance-invariance-covariance regularization for self-supervised learning.
+\newblock In \emph{International Conference on Learning Representations}, 2022.
+
+\bibitem[Zhang et~al.(2026)Zhang, Zhou, Zhang, Desai, Amosa, Soleymanzadeh, Lei, Zhou, Zheng, and She]{zhang2026contactworld}
+Zhiyuan Zhang, Pokuang Zhou, Kaidi Zhang, Adeesh Desai, Temitope Amosa, Davood Soleymanzadeh, Jiuzhou Lei, Yuhao Zhou, Minghui Zheng, and Yu~She.
+\newblock {ContactWorld}: What matters in vision-tactile world models for contact-rich manipulation.
+\newblock \emph{arXiv preprint arXiv:2606.13877}, 2026.
+
+\bibitem[Brandstetter et~al.(2022)Brandstetter, Worrall, and Welling]{brandstetter2022}
+Johannes Brandstetter, Daniel Worrall, and Max Welling.
+\newblock Message passing neural {PDE} solvers.
+\newblock In \emph{International Conference on Learning Representations}, 2022.
+\newblock arXiv:2202.03376.
+
+\bibitem[List et~al.(2024)List, Chen, Bali, and Thuerey]{list2024}
+Bjoern List, Li-Wei Chen, Kartik Bali, and Nils Thuerey.
+\newblock Differentiability in unrolled training of neural physics simulators on transient dynamics.
+\newblock \emph{arXiv preprint arXiv:2402.12971}, 2024.
+
+\bibitem[Durstewitz et~al.(2026)Durstewitz, Hemmer, Hess, Doll, and Eisenmann]{durstewitz2026position}
+Daniel Durstewitz, Christoph~J{\"u}rgen Hemmer, Florian Hess, Charlotte~Ricarda Doll, and Lukas Eisenmann.
+\newblock Position: A dynamical systems perspective is needed to advance time series modeling.
+\newblock In \emph{International Conference on Machine Learning}, 2026.
+\newblock arXiv:2602.16864.
+
+\bibitem[G{\"o}ring et~al.(2024)G{\"o}ring, Hess, Brenner, Monfared, and Durstewitz]{goring2024ood}
+Niclas~Alexander G{\"o}ring, Florian Hess, Manuel Brenner, Zahra Monfared, and Daniel Durstewitz.
+\newblock Out-of-domain generalization in dynamical systems reconstruction.
+\newblock In \emph{Proceedings of the 41st International Conference on Machine Learning}, volume 235 of \emph{PMLR}, pages 16071--16114, 2024.
+
+\bibitem[Hess et~al.(2023)Hess, Monfared, Brenner, and Durstewitz]{hess2023generalized}
+Florian Hess, Zahra Monfared, Manuel Brenner, and Daniel Durstewitz.
+\newblock Generalized teacher forcing for learning chaotic dynamics.
+\newblock In \emph{Proceedings of the 40th International Conference on Machine Learning}, volume 202 of \emph{PMLR}, 2023.
+
+\bibitem[Borell(1985)]{borell1985geometric}
+Christer Borell.
+\newblock Geometric bounds on the {Ornstein--Uhlenbeck} velocity process.
+\newblock \emph{Zeitschrift f{\"u}r Wahrscheinlichkeitstheorie und Verwandte Gebiete}, 70\penalty0 (1):\penalty0 1--13, 1985.
+
+\bibitem[Mossel and Neeman(2015)]{mossel2015robust}
+Elchanan Mossel and Joe Neeman.
+\newblock Robust optimality of {Gaussian} noise stability.
+\newblock \emph{Journal of the European Mathematical Society}, 17\penalty0 (2):\penalty0 433--482, 2015.
+
+\bibitem[Lorenz(1963)]{lorenz1963}
+Edward~N. Lorenz.
+\newblock Deterministic nonperiodic flow.
+\newblock \emph{Journal of the Atmospheric Sciences}, 20\penalty0 (2):\penalty0 130--141, 1963.
+
+\end{thebibliography}

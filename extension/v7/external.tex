@@ -1,0 +1,38 @@
+\section{A frozen LeWorldModel on Push-T}
+\subsection{A transfer test under a custom policy}
+We evaluated the \href{https://huggingface.co/quentinll/lewm-pusht/tree/22b330c28c27ead4bfd1888615af1340e3fe9052}{public Push-T checkpoint} of LeWM \citep{maes2026lewm} with the \href{https://github.com/lucas-maes/le-wm/tree/8edfeb336732b5f3ce7b8b210d0ba370a09e2cac}{authors' prediction modules}. We loaded the state dictionary strictly and froze all model weights, including the projector and predictor. This tests whether the rollout and noise comparison extends to a pretrained image model. We have no analogous near-optimal position estimator for Push-T. We therefore make no claim about the optimal risk from its input history.
+
+We generated 2,000 complete trajectories with \href{https://pypi.org/project/gym-pusht/0.1.8/}{gym-pusht 0.1.8}. At times 0 and 5 we drew a target around the block with independent Gaussian offsets of standard deviation 35 simulator units. Each of the first ten commands pointed toward the current target. At time 10 we fixed all remaining commands. For each of three five-interval blocks we added independent noise of standard deviation 0.26 to 0.55 times the block-minus-agent displacement divided by 100. Commands were clipped to $[-1,1]^2$ and converted to simulator targets by adding 100 times the command to the current agent position. The policy thus uses simulator state at the forecast origin. The commands can themselves carry information about contact. We used a collision callback to count only pusher--block contact during the final interval of each evaluated horizon. Wall collisions do not count.
+
+The encoder receives RGB frames at times 0, 5 and 10. We normalized $96\times96$ images with ImageNet statistics and resized to $224\times224$. We used projected class tokens from the tiny vision transformer (14-pixel patches, 192 features) and blocks of five two-dimensional relative commands. The checkpoint predicts time 15 from the three input frames. For time 25, its context slides forward twice using predictions, without intervening images. Observed frames at times 15 and 25 enter target-side controls only.
+
+We split by trajectory in generation order (400 calibration, 800 probe fitting, 800 test). We standardized commands with calibration statistics. This is a transfer experiment under a different policy and action normalization from the expert dataset, not a reproduction of the original planning benchmark. For each horizon we estimated the isotropic noise scale from calibration residuals. Predictions and perturbed targets had respective test RMS deviations of 0.447 and 0.418 at one step, and 0.713 and 0.699 at three steps.
+
+\subsection{Results under the custom policy}
+Contact prevalence was 69.00\% at the first horizon and 19.75\% at the third on the test split. Our primary measure is balanced error, the average of the two class-specific error rates. A constant decision has 50\% balanced error. We standardized each input on probe-fitting data, then fit a linear ridge regression of labels in $\{-1,1\}$ with equal total weight per class, total weight one, coefficient penalty $0.1\|w\|^2$, unpenalized intercept and threshold zero. We also applied the unweighted World~B neural probe. Comparisons are paired within each horizon.
+
+\begin{table}[htbp]\centering\small
+\caption{Custom policy. Balanced error (\%) for one frozen LeWM checkpoint. History includes the three observed codes and all command blocks through the evaluated horizon. The first two columns of measurements use the observed future frame.}
+\label{tab:lewm}
+\begin{tabular}{llrrrrr}\toprule
+Steps & Probe & Clean & Noisy & Forecast & History & Actions\\\midrule
+1 & Ridge &18.96&24.14&22.96&45.48&49.54\\
+1 & MLP &20.49&25.36&25.22&45.81&41.21\\
+3 & Ridge &9.78&16.10&21.94&48.10&47.53\\
+3 & MLP &13.71&19.47&33.51&45.13&45.33\\\bottomrule
+\end{tabular}
+\end{table}
+
+At three steps, ridge error on forecasts exceeded noisy-target error by 5.84 percentage points (95\% interval $[1.73,10.02]$). At one step the estimate reversed sign and the interval included zero ($-1.18$ points, $[-5.05,2.84]$). The neural probe gave differences of $14.05$ and $-0.14$ points, respectively. Intervals resample held-out trajectories within each label 10,000 times, keeping the two decisions paired. They condition on the frozen model, probe fits, calibration and noise draw. The horizons have different label distributions and task difficulty, so this is not a test of monotonic error growth.
+
+Across 20 additional noise draws with ridge refitting, mean noisy-target balanced errors at one and three steps were 23.18\% and 16.91\%. Increasing the calibrated standard deviations by 10\% gave 24.04\% and 17.89\%. The longer-horizon contrast persisted descriptively. Metric choice matters. At three steps the forecast ridge classifier had 24.88\% ordinary error, above the 19.75\% achieved by always predicting no contact. Balanced performance does not establish a gain under raw prevalence.
+
+\subsection{Evaluation on the original expert demonstrations}
+To check whether the contrast survives the change back to the training distribution, we used the \href{https://huggingface.co/datasets/quentinll/lewm-pusht/tree/655cd446b9929369d7d406001da85c15d1457850}{released Push-T expert archive} and the same frozen checkpoint. We used the recorded $224\times224$ RGB frames with ImageNet normalization and the recorded relative actions. Following the public training code, we computed each action coordinate's mean and sample standard deviation over the full column after excluding rows with missing values. Standardization precedes grouping into blocks of five. This reproduces the published preprocessing procedure. We cannot check the statistics of the original training run independently.
+
+The archive contains states and commands without explicit collision labels. We initialized the simulator at each selected episode's recorded initial state and replayed commands from the beginning, even when a window began later. Each command sets a target at the current pusher position plus 100 times the recorded action. We integrated ten substeps of 0.01, recording pusher--block collisions during the last control interval before each target. The labels come from replay. Images and actions supplied to the network come directly from the archive.
+
+We grouped trajectories by initial state rounded to three decimal places. We randomly partitioned groups into calibration, fitting and test sets and sampled twelve distinct episodes per group. Each episode supplied one window with a uniformly sampled valid starting index. The time indices in the custom experiment now apply relative to that index. The expert's recorded future commands may themselves convey information from later observations. This is a conditional prediction diagnostic. We do not assume that those commands could be generated open loop. The checkpoint may have seen these demonstrations during pretraining.
+
+\input{expertresults}
+\input{discussion}

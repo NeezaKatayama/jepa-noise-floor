@@ -1,11 +1,29 @@
 # Contact Prediction in JEPA World Models
 ### Input Information, Rollout Error and Gaussian Noise
 
-Yoshito Katayama (2026) · [Read v6](extension/v6/main.pdf) · [Zenodo v6 and reproducibility archive](https://doi.org/10.5281/zenodo.25832095) · [Rerun the analysis](extension/information/README.md)
+Yoshito Katayama (2026) · [Read v7](extension/v7/main.pdf) · [Zenodo v7 and reproducibility archive](https://doi.org/10.5281/zenodo.25832603) · [Rerun the analysis](extension/v7/README.md)
 
 How much contact uncertainty is already present in a noisy initial observation? We compare the final contact label predicted from the initial observation and known actions with what a probe can read from a learned rollout. A third diagnostic perturbs the **observed future encoding**. That diagnostic has access to information unavailable to a forecaster.
 
+## Version 7
+
+How the model trains changes the ranking of contact forecasters. With the same 20,000 World B training episodes per seed, a supervised classifier beats the one-step JEPA pipeline. A JEPA trained through its own predictions beats both. All models face the same nine-action test, with 4,000 test cases per seed across 20 seeds.
+
+| Method | Contact error |
+|---|---:|
+| One-step training | 3.030% |
+| Supervised classifier, three hidden layers of width 256 | 2.525% |
+| Ten observed transitions | 2.835% |
+| Ten unrolled transitions | 1.701% |
+| Known simulator equations | 0.055% |
+
+The supervised classifier gets 20,000 contact labels. JEPA sees intermediate observations and uses a separate 4,000-label probe. The physics reference uses privileged knowledge. See [paired differences and gradient controls](extension/v7/differences.csv) and [counts](extension/v7/counts.csv).
+
+**The three-step LeWorldModel result depends on the evaluation setting.** On 2,220 windows from the original Push-T expert data with full-column action normalization, the forecast and noisy future features give 18.39% and 18.85% balanced ridge error. The paired difference is −0.46 percentage points (95% group bootstrap interval −2.92 to 1.79). The positive custom-policy gap in v6 did not recur. The frozen checkpoint may have seen expert demonstrations during pretraining. Contact comes from simulator replay. [Expert scores](extension/v7/expert.csv) · [Replay sensitivity](extension/v7/restricted.csv) · [Normalization check](extension/v7/robustness.csv)
+
 ## Version 6
+
+[Previous paper](extension/v6/main.pdf) · [Archive](https://doi.org/10.5281/zenodo.25832095)
 
 - **World B.** On 80,000 trajectories across 20 seeds, a position estimator with known dynamics made 44 errors (0.055%). A probe on nine-step predictions made 2,424 errors (3.030%). The attainable physics reference bounds optimal risk from above in population. The numerical posterior is approximate. Direct neural probes on the initial observation or code plus actions did worse than the rollout. [Paired estimates](extension/information/paired.csv)
 - **Frozen LeWorldModel.** We evaluated the [public Push-T checkpoint](https://huggingface.co/quentinll/lewm-pusht/tree/22b330c28c27ead4bfd1888615af1340e3fe9052) on 2,000 simulated episodes under a custom policy. At three prediction steps, balanced error was 21.94% for the forecast and 16.10% for the noisy target with ridge readout. At one step, the interval for the difference included zero. This comparison does not measure optimal predictability from pixels. [Readout results](extension/information/lewm.csv)

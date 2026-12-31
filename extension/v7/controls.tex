@@ -1,0 +1,14 @@
+\section{Learning contact without the simulator equations}
+\subsection{A supervised forecasting baseline}
+We trained a classifier on exactly the 20,000 episodes used for JEPA training in each seed. Its only input is the standardized 74-vector $I$. Three hidden layers of 256 GELU units and a scalar logit give 151,041 parameters, compared with 47,904 in the JEPA encoder and predictor combined. We minimized binary cross-entropy for $C_9$ with the same batch size, update count, optimizer and learning-rate schedule, and thresholded the logit at zero. No simulator equations enter this classifier. The learner receives 20,000 final labels. JEPA sees the intervening observations during training and receives 4,000 separate labels for the probe. Thus the comparison matches the training trajectories and test cases while changing supervision, capacity and objective. It does not isolate the effect of network size.
+
+\subsection{Does training through predictions change the outcome?}
+We kept the evaluation horizon at nine actions. For training, we sampled ten consecutive transitions per episode with starting index uniform on $\{0,1,2\}$. Write $z_k$ for the encoding at relative time $k$ in the window. Each arm minimized
+\[
+  \frac{1}{10d}\sum_{k=0}^{9}\|f_\theta(u_k,a_k)-z_{k+1}\|^2
+  +10\,\mathrm{SIGReg}([z_0,z_{10}]).
+\]
+Here $f_\theta$ includes the residual connection and $u_0=z_0$. The observed arm uses $u_k=z_k$. The unrolled arm feeds back $u_k=f_\theta(u_{k-1},a_{k-1})$. For each we also trained a detached variant that stops gradients at $u_1,\ldots,u_9$. Gradients still reach all targets, the initial input and the endpoint regularizer. All four arms share initialization, sampled windows and regularization directions within seed. At test time all four run freely from $O_0$ and use the same probe protocol.
+
+The comparison with one-step training changes transition count per update, position weighting within episodes and regularization endpoints. Comparing unrolled and observed arms within ten-step training holds those factors fixed. The detached comparisons follow the Lorenz experiment in Appendix~\ref{app:lorenz}. They were added after inspecting partial results, and are exploratory.
+\input{outcomes}

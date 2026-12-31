@@ -1,0 +1,31 @@
+\subsection{Results on 80,000 common test trajectories}
+The larger supervised model made 2,020 mistakes. It beat the one-step JEPA pipeline in 18 of 20 seeds. This reverses the ranking obtained with the smaller direct probe. A learned comparator therefore demonstrates an attainable improvement without using the simulator equations. Its advantage was much smaller than the 2.975-point difference to the physics estimator.
+
+The ten-step unrolled model made 1,361 mistakes, down from 2,424 with one-step training and 2,268 with ten observed inputs. It improved on both JEPA controls in every seed. Providing ten targets per update without feeding back predictions did not reproduce the improvement. The unrolled pipeline also had lower mean error than the larger supervised classifier.
+
+\begin{table}[htbp]\centering\small
+\caption{World B at step nine. The three contrasts were specified before inspecting the new training results. Intervals are marginal 95\% paired bootstrap intervals in percentage points. Negative differences favour the first method.}
+\label{tab:learning}
+\begin{tabular}{lrrr}\toprule
+Training condition & Errors & Mean (\%) & SD (pp)\\\midrule
+One step & 2,424 & 3.030 & 0.452\\
+Supervised & 2,020 & 2.525 & 0.253\\
+Observed & 2,268 & 2.835 & 0.351\\
+Unrolled & 1,361 & 1.701 & 0.240\\
+Observed, detached & 2,652 & 3.315 & 0.484\\
+Unrolled, detached & 1,499 & 1.874 & 0.199\\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{lrrr}\toprule
+Contrast & Difference & Interval & Holm $p$\\\midrule
+Supervised $-$ one step & $-0.505$ & $[-0.720,-0.304]$ & $0.00040$\\
+Unrolled $-$ one step & $-1.329$ & $[-1.516,-1.151]$ & $<0.00001$\\
+Unrolled $-$ observed & $-1.134$ & $[-1.288,-0.969]$ & $<0.00001$\\
+\bottomrule
+\end{tabular}
+\end{table}
+We used 100,000 paired resamples of the 20 seeds for percentile intervals and two-sided exact sign tests on non-tied pairs with Holm adjustment across the three contrasts. The reference test set was already known. These comparisons therefore remain exploratory despite the adjustment.
+\paragraph{Feedback and temporal gradients.}
+With gradients cut, replacing observed inputs with predicted inputs reduced mean error by 1.441 points (95\% interval for the reduction $[1.236,1.658]$). Restoring temporal gradients in the unrolled model reduced error by another 0.173 points $[0.075,0.279]$. The second reduction occurred in 16 seeds, with one tie. Thus training on predicted states helped even without backpropagation through earlier predictions. The direction agrees with the World~C reconstruction controls. These conditional contrasts depend on the order of interventions and do not decompose the total change from one-step training.
