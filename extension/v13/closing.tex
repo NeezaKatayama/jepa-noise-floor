@@ -1,0 +1,30 @@
+\newpage
+\section{Discussion}
+The large gain with detached inputs in one-dimensional pushing is consistent with adaptation to states encountered during inference. Removing touch tests dependence on that cue. Deterministic dynamics and changing contact prevalence still limit generalization.
+
+In Push-T, the encoder advantage survived transition replacement. Adaptation of the original transition alone cannot explain this result. The encoder and transition may have co-adapted during training. We did not test other representation objectives. Differences between the two tasks also prevent attributing the smaller effect of detached inputs in Push-T to freezing alone.
+
+The paired action choices expose a practical limitation. A collision can move the block away from its goal. The coverage score used extra labels and still failed to solve placement. Search budget, motion prediction and scoring may all limit success. The visual pipeline relies on simulator colors, and neither task tests transfer to hardware.
+
+\section*{Data and code}
+The \href{https://doi.org/10.5281/zenodo.25838722}{reproducibility archive} contains the simulator scripts, original image checkpoints, episode-level errors from the refits, candidate outcomes, planner trials and analysis code. It includes a script to regenerate the new tests from the checkpoints.
+
+\section*{Author contributions and AI assistance}
+\paragraph{Research direction and interpretation.}
+Yoshito Katayama led the study and directed the manuscript revisions. He specified the recurrent supervised comparison, extended the evaluation beyond the training horizon and requested the touch ablation and action-distribution audit. He narrowed the central claim to the effect of feedback within JEPA. He also asked whether the results could be explained by adaptation to prediction errors and whether better forecasts translated into successful placement. These questions motivated the encoder and control tests.
+
+\paragraph{Technical and editorial assistance.}
+Under Katayama's direction, OpenAI Codex assisted with experimental design, implementation, execution, analysis, manuscript drafting and revision, and preparation of the reproducibility materials. This work included both RGB studies, transition replacement and control tests. Claude assisted with English translation.
+
+The author reports no external funding or conflicts of interest.
+
+\small
+\bibliographystyle{unsrtnat}\bibliography{refs}
+\appendix
+\normalsize
+\input{details}
+\input{earlier}
+\input{pilotdetails}
+\input{images}
+\input{visiondetails}
+\end{document}

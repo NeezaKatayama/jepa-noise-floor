@@ -2,6 +2,16 @@
 
 JEPAワールドモデルの潜在空間における長期接触予測の頑健性
 
+Yoshito Katayama (2026) · [Read v13](extension/v13/main.pdf) · [Zenodo v13](https://doi.org/10.5281/zenodo.25838722) · [Reproduction guide](extension/v13/README.md)
+
+## Version 13
+
+**What survives when the transition is replaced?** On Push-T we discarded the original transition and froze the image encoder. With a fresh transition trained only on observed inputs, eight-step contact error was **22.45%** for the encoder trained on observations and **18.33%** for the encoder trained through predictions. All five seeds favored the latter across three refit regimes. This test does not establish uniqueness to JEPA.
+
+**What does contact predict about placement?** On 300 new starts, selecting for contact with the unrolled model yielded **79.0%** terminal contact but only **2.26%** mean goal coverage. Selecting for predicted coverage with additional supervision gave **6.82%** coverage. None of the proposed sequences reached the standard placement threshold. In a separate closed-loop test, the coverage planner reached **20.94%** mean peak coverage with the unrolled model and **zero successes** on 50 shared starts across five seeds.
+
+[Refits](extension/v13/frozen.csv) · [Action selection](extension/v13/choices.csv) · [Replanning](extension/v13/replan.csv) · [Paired intervals](extension/v13/contrasts13.csv) · [Study design](extension/v13/followup13.md)
+
 Yoshito Katayama (2026) · [Read v12](extension/v12/main.pdf) · [Zenodo v12](https://doi.org/10.5281/zenodo.25838382) · [Reproduction guide](extension/v12/README.md)
 
 ## Version 12
