@@ -2,7 +2,15 @@
 
 Yoshito Katayama (2026) · [Latest paper and supplement, v5](https://doi.org/10.5281/zenodo.25831176) · [v4](https://doi.org/10.5281/zenodo.25830807) · [v3](https://doi.org/10.5281/zenodo.25830254) · [v2](https://doi.org/10.5281/zenodo.25829342) · [Original preprint](https://doi.org/10.5281/zenodo.25786044)
 
-If the latent of a JEPA world model is exactly isotropic Gaussian and is read through Gaussian noise of scale τ, no encoder or decoder can identify a binary mode with an error below a floor that does not depend on the latent dimension. For balanced modes the floor is arctan(τ)/π. The experiments test when trained encoders approach this floor and when they escape it.
+**Previously titled** [*Does a Gaussian Latent Blur Contact? Noise Robustness of Discrete Modes in JEPA World Models*](https://doi.org/10.5281/zenodo.25786044). The current paper extends that study with additional training seeds, prediction error analysis and simulated Push-T experiments.
+
+## Research overview
+
+Can a world model still tell whether two objects are touching when noise perturbs its internal representation? This repository contains the paper, PyTorch code and experimental results for a study of joint-embedding predictive architecture (JEPA) world models.
+
+We apply Borell’s noise-stability theorem to a standard Gaussian representation with independent isotropic Gaussian noise of scale τ. For two equally likely modes, the lowest possible decoding error is arctan(τ)/π, regardless of the number of latent dimensions.
+
+We then test learned representations in four simulated environments, including Lorenz-63 and image-based Push-T. In one pushing experiment, contact error averaged **3.03% after nine prediction steps** versus **0.545% with independent Gaussian noise** calibrated to the same residual energy. The difference illustrates why noise sensitivity and prediction accuracy need separate measurements.
 
 ## Version 5
 
