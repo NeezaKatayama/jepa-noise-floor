@@ -1,6 +1,28 @@
 # Training Through Predictions Improves Contact Forecasting in a JEPA World Model
 
-Yoshito Katayama (2026) · [Read v8](extension/v8/main.pdf) · [Zenodo v8 and reproducibility archive](https://doi.org/10.5281/zenodo.25836671) · [Reproduce the results](extension/v8/README.md)
+Yoshito Katayama (2026) · [Read v9](extension/v9/main.pdf) · [Zenodo v9](https://doi.org/10.5281/zenodo.25837565) · [Reproduction guide](extension/v9/README.md)
+
+## Version 9
+
+When does training on predicted states help a JEPA forecast contact? In one-dimensional pushing, the benefit persisted beyond the training horizon and after removing the touch channel. The supervised comparison depends strongly on when the model receives labels.
+
+| Training | 9 actions | 15 actions | 20 actions |
+|---|---:|---:|---:|
+| One-step JEPA | 3.023% | 6.574% | 10.734% |
+| Unrolled JEPA | 1.749% | 1.975% | 2.310% |
+| Recurrent, terminal label | 0.856% | 15.365% | 28.681% |
+| Recurrent, labels at steps 1–9 | 0.549% | 1.479% | 3.248% |
+| Recurrent, labels throughout ten-step windows | 0.468% | 0.901% | 2.070% |
+| One-step JEPA without touch | 5.038% | 9.344% | 14.568% |
+| Unrolled JEPA without touch | 3.104% | 3.841% | 4.871% |
+
+Mean contact errors from 20 paired seeds on independent test trajectories with fixed readouts. At step 20, unrolled JEPA minus dense ten-step supervision was +0.240 percentage points (95% paired interval −0.111 to +0.565). Equivalence was not tested. [Seed counts](extension/v9/counts.csv) · [Paired comparisons](extension/v9/paired.csv)
+
+**RGB Push-T pilot.** Five seeds per condition, 560 training episodes and 50 planning starts. Contact errors were 38.63% for one-step training and 38.38% for four unrolled steps. No planner reached the success threshold. The image results do not establish a planning benefit. [Per-seed scores](extension/v9/image_scores.csv)
+
+**Correction.** The v6 and v7 manuscripts misstated the centered component of the action drift as ±0.3. The code in v6–v8 used ±0.6 for training and evaluation. [Reproduction audit](extension/v9/audit.md)
+
+[Version 8 manuscript](extension/v8/main.pdf) · [Zenodo v8](https://doi.org/10.5281/zenodo.25836671)
 
 Training a JEPA on its own predictions improved contact forecasting in a one-dimensional pushing task. At step nine, error fell from **3.030% to 1.701%** across 20 seeds and 80,000 shared test cases. A recurrent classifier with the same encoder and transition trained directly on terminal labels achieved **0.778%**. The supervision differs across these two approaches.
 

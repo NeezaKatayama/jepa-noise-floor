@@ -1,0 +1,21 @@
+\subsection{Forecasting beyond the training window}
+\begin{table}[htbp]\centering\small
+\caption{Independent episodes. The two JEPA columns give mean error (\%). Differences are unrolled minus one-step error in percentage points. Each row uses 80,000 test examples. Horizons share episodes.}
+\label{tab:long}
+\input{longtable}
+\end{table}
+\input{interpret}
+
+\subsection{When does supervision transfer?}
+\begin{table}[htbp]\centering\small
+\caption{Contact error (\%) with fixed heads. The original and independent step-nine columns use different episodes. Dense 9 changes only label timing relative to terminal supervision. Dense 10 matches the unrolled JEPA window distribution. The last two rows exclude the touch channel.}
+\label{tab:supervision}
+\input{supervision}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/horizons.pdf}
+\caption{Fixed readouts on the independent episodes, with 95\% pointwise seed bootstrap intervals. Panels use different vertical scales. A and B include the touch cue. C removes it from all observations.}
+\label{fig:long}
+\end{figure}
+\input{transfer}

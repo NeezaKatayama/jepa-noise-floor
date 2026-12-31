@@ -1,0 +1,17 @@
+\section{Discussion}
+Training on predicted inputs reduced contact error even when gradients could not pass through those inputs. Restoring temporal gradients yielded a smaller additional reduction. This pattern is consistent with a benefit from practicing on states encountered during forecasting. We did not measure the change in the training distribution directly. The intervention can also change the representation learned by the encoder.
+
+The failure of the terminal classifier to transfer to longer horizons depends strongly on when labels are supplied. Its recurrent state only has to support a decision after the ninth update. Dense supervision encourages a state that the same head can read at multiple times. The stronger control prevents attributing the entire long-horizon difference to latent prediction. JEPA uses intermediate observations and a separately fitted readout. The supervised models use explicit contact labels to train the transition. These are different information budgets.
+
+The synthetic experiments concern deterministic dynamics and one moving block. Longer sequences change the contact frequency and the probability of reaching a wall. The image pilot uses one data collection policy, a small encoder and a short planning horizon. The absence of planning successes limits inference even though we directly retrained the image models. We therefore restrict our main claim to the effect of training on predicted inputs in the one-dimensional environment.
+
+\section*{Data and code}
+The \href{https://doi.org/10.5281/zenodo.25837565}{accompanying archive} contains the simulator, training scripts, seed-level errors and analysis code. The \href{https://doi.org/10.5281/zenodo.25831176}{companion study} reports the Gaussian noise theorem, a synthetic mode experiment and earlier Push-T experiments. The \href{https://doi.org/10.5281/zenodo.25832603}{archived controls} include the feedforward and detached comparisons.
+
+\section*{Contributions and disclosures}
+Yoshito Katayama formulated the research question, directed the experimental comparisons and identified the need for a supervised model that advances one action at a time. He proposed evaluating horizons beyond the training window and narrowing the claim to the effect of feedback within JEPA. He also requested tests of supervision timing and touch removal and an audit of the action distribution. Claude assisted with English translation. Codex assisted with experimental design, implementation, execution, analysis, writing, the RGB pilot and preparation of the reproducibility materials. The author reports no external funding or conflicts of interest.
+
+\bibliographystyle{unsrtnat}\bibliography{refs}
+\appendix
+\input{noise}\input{pilotdetails}
+\end{document}

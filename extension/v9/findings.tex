@@ -1,0 +1,27 @@
+\section{Results}
+\subsection{Feedback improves the JEPA forecast}
+Training through predictions reduced nine-step error by 1.329 percentage points relative to one-step training and by 1.134 points relative to observed inputs on the same ten-transition windows (Table~\ref{tab:primary}). Both differences favored the unrolled predictor in all 20 seeds. Observed inputs alone produced a much smaller change from the one-step baseline.
+
+\begin{table}[htbp]\centering\small
+\caption{Contact after nine actions on the same 80,000 test cases. SD measures variation across seeds in percentage points. The lower panel gives paired differences with 95\% bootstrap intervals. Negative differences favor the first condition.}
+\label{tab:primary}
+\begin{tabular}{lrrr}\toprule
+Training condition & Mistakes & Error (\%) & SD (pp)\\\midrule
+JEPA, one step &2,424&3.030&0.452\\
+JEPA, observed inputs &2,268&2.835&0.351\\
+JEPA, predicted inputs &1,361&1.701&0.240\\
+JEPA, observed inputs, detached &2,652&3.315&0.484\\
+JEPA, predicted inputs, detached &1,499&1.874&0.199\\\midrule
+Feedforward supervised &2,020&2.525&0.253\\
+Terminal supervised &622&0.778&0.131\\\bottomrule
+\end{tabular}
+
+\medskip
+\input{pairedtable}
+\end{table}
+
+With intermediate inputs detached, replacing observations with predictions reduced error by 1.441 points. Restoring temporal gradients in the unrolled model reduced error by another 0.173 points. These two conditional changes depend on the order of interventions. They do not sum to the comparison against one-step training.
+
+\subsection{Terminal supervision at the trained horizon}
+The feedforward classifier made more errors than the unrolled JEPA. The recurrent classifier made fewer errors in every seed. Its advantage averaged 0.924 percentage points. The comparison with the feedforward model changes architecture, parameter count and preprocessing together. It shows that a learner with access to the terminal labels can exploit a shared transition effectively on this task.
+\input{long}
