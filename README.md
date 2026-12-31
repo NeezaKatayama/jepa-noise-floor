@@ -2,7 +2,23 @@
 
 JEPAワールドモデルの潜在空間における長期接触予測の頑健性
 
-Yoshito Katayama (2026) · [Read v16](extension/v16/main.pdf) · [Zenodo v16](https://doi.org/10.5281/zenodo.25840657) · [Reproduction guide](extension/v16/README.md)
+Yoshito Katayama (2026) · [Read v17](extension/v17/main.pdf) · [Zenodo v17](https://doi.org/10.5281/zenodo.25851462) · [Reproduction guide](extension/v17/README.md)
+
+## Version 17
+
+**Does adding targets suffice?** In one-dimensional pushing, the two ten-step models use the same target windows and update count. Each classifier is fitted at step nine and then held fixed. On the independent long trajectories, feedback reduced step-twenty error by **9.27 percentage points** relative to ten observed inputs (paired exploratory 95% interval 8.07 to 10.59). All 20 seeds favored unrolling. This comparison changes both prediction feedback and the gradient path.
+
+| Training inputs | Step 9 | Step 15 | Step 20 |
+| --- | ---: | ---: | ---: |
+| One step | 3.02% | 6.57% | 10.73% |
+| Ten observed inputs | 2.86% | 6.65% | 11.58% |
+| Ten-step rollout | 1.75% | 1.98% | 2.31% |
+
+**Does the input matter on Push-T?** With the same small convolutional architecture across views, error after transition replacement fell from 36.80% to 24.54% on binary object masks. Neither RGB view showed a clear improvement. The command-only classifier made fewer mistakes (35.00%) than either native RGB model (42.23% and 43.18%). The experiment leaves the effect on stronger RGB encoders unresolved. No learned planner solved standard placement.
+
+[Control code](extension/v17/observed_input_20step.py) · [Counts by seed](extension/v17/observed_input_20step.csv) · [Paired estimates](extension/v17/contrasts17.csv) · [Image table verification](extension/v17/vision17.py) · [Research record](extension/v17/research-record.md)
+
+[Read v16](extension/v16/main.pdf) · [Zenodo v16](https://doi.org/10.5281/zenodo.25840657) · [Reproduction guide](extension/v16/README.md)
 
 ## Version 16
 

@@ -1,0 +1,30 @@
+\section{Discussion}
+\paragraph{What transfers through the encoder?}
+Only the encoder retains learned parameters when we replace the transition and refit the classifier. The difference in Table~\ref{tab:refit} therefore survives a change of predictor. The transfer also appears with masks alone, while the matched RGB comparison remains inconclusive. A new transition could benefit from more informative features or simply from coordinates that are easier to fit. These experiments do not identify a mechanism unique to JEPA.
+
+\paragraph{Why match the number of targets?}
+Ten observed inputs expose the model to the same target frames as a ten-step rollout. Only the rollout requires it to continue from imperfect predictions during training. The comparison at twenty steps changes both the inputs and the gradient paths. At nine steps, the advantage persists when gradients stop at each intermediate input. We did not run this detached comparison at twenty steps.
+
+\paragraph{What the controller needs.}
+The contact classifier can identify a collision even when it moves a block away from its goal. The initial-overlap analysis shows why a higher mean endpoint score can coexist with little progress from an empty goal. The coverage regressor also uses additional labels. None of the learned planners solved standard placement. The results concern a simulator with a fixed palette and a deterministic one-dimensional task. They do not establish performance on a physical robot.
+
+\clearpage
+\section*{Data and code}
+The \href{https://doi.org/10.5281/zenodo.25851462}{reproducibility archive} contains the Push-T checkpoints for Table~\ref{tab:refit}, episode counts, planning outcomes, the one-dimensional training code and scripts to rebuild the tables and figure.
+
+\section*{Author contributions}
+Yoshito Katayama led the study and directed the revisions. He specified the recurrent supervised comparison, the touch ablation and the action-distribution audit. He extended evaluation beyond the training horizon and requested the ten-observation comparison with the classifier held fixed through step twenty. Two questions guided his interpretation. Could adaptation to prediction errors explain the improvement, and could a more accurate contact forecast guide placement? These questions motivated the transition replacement and control tests.
+
+The author reports no external funding or conflicts of interest.
+
+\begingroup\small
+\bibliographystyle{unsrtnat}\bibliography{refs}
+\endgroup
+\clearpage
+\appendix
+\input{details}
+\input{earlier}
+\input{pilotdetails}
+\input{images}
+\input{visiondetails}
+\end{document}

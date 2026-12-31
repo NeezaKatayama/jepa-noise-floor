@@ -1,0 +1,6 @@
+Two independent uniform draws on $[-0.8,0.8]$ are sorted into a pusher position $x_0$ and a block position $y_0$. With probability 0.35 the pusher is placed at the block. For actions $a_t$ we use
+\[
+ x_{t+1}=\operatorname{clip}(x_t+0.12a_t,-1,1),\quad
+ y_{t+1}=\max(y_t,x_{t+1}),\quad C_t=\mathbf{1}\{y_t-x_t<10^{-6}\}.
+\]
+Actions are independent of the initial state. They are clipped to $[-1,1]$ after adding independent Gaussian fluctuations of standard deviation 0.7 to a shared drift drawn with equal probability from $U[0.2,0.8]$ or $U[-0.6,0.6]$. Each position $u$ produces a 32-pixel vector with entries $\exp(-(g_j-u)^2/(2\cdot0.12^2))$ on a uniform grid spanning $[-1.2,1.2]$. The two vectors and the binary touch reading form a 65-dimensional observation with independent Gaussian noise of standard deviation 0.02 on every entry.

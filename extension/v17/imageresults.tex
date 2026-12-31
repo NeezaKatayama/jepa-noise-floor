@@ -1,0 +1,15 @@
+\begin{table}[htbp]\centering\small
+\caption{Push-T pilot. Means across five training seeds. Contact error includes sample SD in percentage points. Peak coverage averages the largest fraction of the target covered per trial. Random proposals use no trained predictor.}
+\label{tab:rgb}
+\begin{tabular}{lrrrr}\toprule
+Training & Contact error (\%) & Balanced (\%) & Success (\%) & Peak (\%)\\\midrule
+One step & $38.63\pm0.41$ & 38.76 & 0 & 6.70\\
+Four observed & $38.75\pm0.90$ & 38.89 & 0 & 6.68\\
+Four unrolled & $38.38\pm1.41$ & 38.48 & 0 & 6.57\\
+Random proposals & --- & --- & 0 & 10.53\\\bottomrule
+\end{tabular}
+\end{table}
+
+Contact occurred in 1,228 of 2,400 test windows. Mean error decreased by 0.24 percentage points with feedback relative to one-step training. Four seeds improved, while the fifth worsened by 1.75 points. This small, variable difference provides little evidence that the larger one-dimensional effect transfers to images.
+
+No controller reached the success threshold on any start. Initial coverage averaged 4.94\%. Even peak coverage was lower for the learned planners than for the random reference (Table~\ref{tab:rgb}). The success metric is at its floor. The short search horizon, restricted candidate actions, visual distance objective and quality of the learned dynamics could each limit planning. This pilot cannot distinguish their contributions or establish a planning benefit.

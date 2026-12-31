@@ -1,0 +1,13 @@
+first,second,horizon,difference_pp,low_pp,high_pp,positive_seeds,ties
+observed,roll,9,1.11375,0.9475,1.2825,20,0
+observed,roll,15,4.67125,4.00375,5.41375,20,0
+observed,roll,20,9.2675,8.07375,10.59375,20,0
+observed,roll,growth_9_to_20,8.15375,7.06,9.3775,20,0
+one,roll,9,1.27375,1.12375,1.435,20,0
+one,roll,15,4.59875,4.09875,5.1125,20,0
+one,roll,20,8.42375,7.65125,9.21625,20,0
+one,roll,growth_9_to_20,7.15,6.45125,7.86625,20,0
+observed,one,9,-0.16,-0.34,0.0125,7,0
+observed,one,15,0.0725,-0.705,0.8625,10,0
+observed,one,20,0.84375,-0.7,2.425,11,0
+observed,one,growth_9_to_20,1.00375,-0.44753125,2.49625,11,0
