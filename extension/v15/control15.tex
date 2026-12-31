@@ -1,0 +1,36 @@
+\section{Does a better forecast lead to a better push?}
+\paragraph{Standard task.}
+We evaluated each new model on the same 50 ordinary Push-T starts. The controller uses the original transition and a regressor trained to predict coverage, the fraction of the goal area overlapped by the block. Every four controls it replans with an eight-control horizon. Success requires coverage strictly above 95\%. Appendix~\ref{app:control} gives the search procedure.
+
+\begin{table}[htbp]\centering\small
+\caption{Standard placement. Peak is mean maximum coverage (\%). The difference is unrolled minus observed, in points. Success counts sum over ten models using the same 50 starts per condition.}\label{tab:native}
+\begin{tabular}{lrrlrr}\toprule
+& \multicolumn{2}{c}{Peak} && \multicolumn{2}{c}{Successes}\\
+\cmidrule(lr){2-3}\cmidrule(lr){5-6}
+Input & Observed & Unrolled & Peak difference & Obs. & Unr.\\\midrule
+\input{nativerows15}
+\end{tabular}
+\end{table}
+
+\input{nativefinding15}
+
+\paragraph{Near the target.}
+To separate the availability of good pushes from the model's ability to choose one, we placed the block close to the correct pose. The pusher started just behind the crossbar. We supplied 16 candidate pushes per start and ranked them once by predicted endpoint coverage. The proposals use the simulator's position and alignment information. They make this task easier and also give the commands predictive value.
+
+Initial coverage ranged from 75.9\% to 88.1\%. Of 200 starts, 199 offered a candidate that exceeded 95\% at some point, but only 146 offered one above 95\% at control eight. Uniform selection crossed the threshold in 39.94\% of trials and finished above it in 7.03\%. We continued simulation after a crossing to measure the endpoint. The original unrolled RGB model finished above threshold 4.78 points less often than uniform choice $[-7.04,-1.99]$.
+
+\begin{table}[htbp]\centering\small
+\caption{Near-goal placement (\%). Any counts a crossing within eight controls. End counts overlap above 95\% at control eight. The original and post hoc refitted heads rank identical options. The two best-case rules use true peak or endpoint overlap. Fixed rules are shown once.}\label{tab:near}
+\begin{tabular}{llrrrr}\toprule
+& & \multicolumn{2}{c}{Original head} & \multicolumn{2}{c}{Near-goal refit}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Input or rule & Training & Any & End & Any & End\\\midrule
+\input{nearrows15}
+\end{tabular}
+\end{table}
+
+\paragraph{Crossing versus endpoint success.}
+For mask maps, unrolling lowered the chance of crossing during the push from 49.85\% to 16.70\%, yet increased endpoint success from 0.30\% to 3.00\%. Even the higher endpoint rate was 4.03 points below uniform choice $[-5.93,-1.68]$. Thus, the condition with the largest forecast gain did not reliably place the block.
+
+\paragraph{A gap in the fitting data.}
+The largest coverage label used to fit the original regressor was 61.14\%, below every near-goal start. In a post hoc test we kept the networks fixed and replaced the 3,600 fitting labels with the same number of endpoint labels from 225 disjoint near-goal starts. The unrolled native RGB model's endpoint success rose from 2.25\% to 49.85\%, a gain of 47.60 points $[33.30,60.50]$. The refitted unrolled mask model reached 65.00\%. The command-only regressor reached 68.50\%, exceeding the refitted unrolled RGB model by 18.65 points $[7.80,31.70]$ and its mask-map counterpart by 3.50 points $[0.75,6.35]$. This comparison implicates the data used for scoring. It does not isolate which change in states, actions or labels mattered. A successful choice here can rely on the way the options were generated.

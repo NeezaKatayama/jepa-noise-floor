@@ -1,0 +1,57 @@
+\section{Training and evaluation protocol}\label{app:training}
+\paragraph{Rollouts.}
+We use \texttt{gym-pusht} 0.1.8. Reset seeds start at 1100000, 1200000 and 1300000 for representation training, readout fitting and testing. Episodes last 16 controls. A command specifies a target position and is held for four controls. The mixed policy adds independent Gaussian offsets of standard deviation 50 to the block position with probability 0.7 and otherwise samples uniformly in $[25,487]^2$. It clips both coordinates to $[20,492]$. The uniform policy draws four targets in $[20,492]^2$ before reset. It shares reset seeds with the mixed policy. We record any pusher--block collision during the final control interval. No contact label enters JEPA training.
+
+\paragraph{Matched architectures.}
+The three views share the same command and contact arrays. We regenerated all frames and checked that their pooled pixel values, actions and contact labels match the original dataset. The mask thresholds act on bytes. Pusher pixels satisfy $B-R>85$. Block pixels satisfy $26\leq B-R\leq48$, $R<G<B$ and $R<190$. The target uses $G-R>20$ and $G-B>20$. We scale bytes to $[0,1]$. The encoder applies three nonoverlapping convolutions with kernel sizes and strides $6,2,2$ and channel counts $16,24,32$. Shared linear maps on disjoint patches implement these convolutions. The $4\times4\times32$ output feeds a hidden layer of width 128 followed by a 16-dimensional code. All hidden layers use GELU. The transition adds a residual predicted by two hidden layers of width 128 from the code and the two command coordinates scaled by $a/256-1$. It has 21,008 parameters.
+
+\paragraph{Objective.}
+For $z_t=E(x_t)$, write $p_{t+1}=f(u_t,a_t)$. The observed-input condition sets $u_t=z_t$. Unrolling sets $u_0=z_0$ and $u_t=p_t$ thereafter. The objective is
+\[
+ \mathcal L=\frac{1}{4\cdot16}\sum_{t=0}^3\|p_{t+1}-z_{t+1}\|^2
+       +10\,\mathrm{SIGReg}([z_0,z_4]).
+\]
+We use 64 random projections and ten quadrature points per update. We train with AdamW for 3,000 updates of 64 windows, with weight decay $10^{-4}$ and a one-cycle schedule peaking at 0.002. The replacement uses the same window sampler and optimizer, a fresh initialization and only the squared prediction loss. Readouts standardize forecast codes using fitting episodes. Two hidden layers of width 64 precede the output. We take 500 Adam steps at 0.003 with batch size 256. A logit above zero predicts contact. Coverage uses squared loss.
+
+\paragraph{Uncertainty.}
+We sample seed indices and episode indices independently with replacement and reuse both draws across the conditions in a contrast. We recompute class denominators within each draw. For probe intervals we resample episode sums of squares around the original test mean. For action selection the episode unit is the start, keeping all candidates together. The command-only model has a fixed training seed. Seeds share trajectories, so the intervals omit variation from regenerating training sets. We make no multiplicity adjustment. Five-seed comparisons in particular have limited precision.
+
+\section{Geometry and policy controls}\label{app:geometry}
+\paragraph{Separate feature pipelines.}
+The engineered encoder combines pooled binary pusher and block masks with centroids and spatial moments. The smaller RGB model first averages to $32\times32$ and uses three padded stride-two convolutions with 8, 12 and 16 channels. The mixed and uniform versions each have five engineered and ten RGB seed pairs. We use the archived checkpoints and evaluate the same test episodes under each policy. These architectures differ from one another and from the matched study. We regenerated the unweighted readouts and checked their error counts by episode before reweighting.
+
+\paragraph{Removing distance information.}
+Gap $g$ is the smaller signed distance from the pusher center to either block polygon, minus the pusher radius of 15, clipped below at zero. We compute the training-code covariance, center the codes and rescale its eigenvectors by $\max(\lambda_j,10^{-6}\lambda_{\max})^{-1/2}$. The effective rank before whitening is $\exp(-\sum_j p_j\log p_j)$, where $p_j=\lambda_j/\sum_k\lambda_k$.
+
+We regress the following four functions of gap on whitened training codes with an intercept,
+\[
+ g,\qquad \exp(-g/10),\qquad \exp(-g/50),\qquad \mathbf 1\{g\leq10^{-4}\}.
+\]
+The first column alone gives the single-axis intervention. A QR decomposition of all four slope vectors gives an orthonormal basis $Q$ for the four-axis intervention. We project every split with $I-QQ^\top$ before refitting the transition and classifier. At each rank we average over three random Gaussian subspaces per seed. We retain the original single-axis and whitening forecast records. We compute new four-axis forecasts and fit all probes anew.
+
+The probes predict current gap from a single frame on 6,800 fitting and 6,800 test frames. Ordinary least squares uses an intercept and a relative singular-value cutoff of $10^{-5}$ to exclude numerical remnants of removed axes. The nonlinear probe uses two 64-unit GELU layers, a standardized target and the readout optimizer. Both report test $R^2$ relative to the test mean. Simulator gap labels enter the diagnostic regressions and projections only.
+
+\paragraph{Equal class weight.}
+The mixed and uniform fitting sets contain 1,895 and 583 positives among 3,600 windows, respectively. For fitting prevalence $p$, positive examples have weight $1/(2p)$ and negatives $1/(2(1-p))$ in binary cross-entropy. We keep the same test windows and report the mean of the miss and false-alarm rates. The command-only classifier receives the 16 coordinates of the eight commands. It uses the same readout and fitting schedule.
+
+\begin{table}[htbp]\centering\small
+\caption{Balanced error (\%) after transition replacement. The two column groups differ only in how the readout loss weights classes. Evaluation gives each class the same weight throughout.}\label{tab:weight}
+\begin{tabular}{llrrrr}\toprule
+& & \multicolumn{2}{c}{Ordinary fit} & \multicolumn{2}{c}{Equal-weight fit}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Input & Policy & Obs. & Unr. & Obs. & Unr.\\\midrule
+\input{balancerows15}
+\end{tabular}
+\end{table}
+
+\section{Placement protocols}\label{app:control}
+\paragraph{Standard resets.}
+All 60 matched networks use the same 50 reset seeds starting at 1500000. We feed the current image and each candidate to the original encoder and transition. An endpoint-coverage regressor scores the forecast after eight controls. At each decision we draw 64 pairs of targets uniformly in $[20,492]^2$, retain the eight highest-scoring pairs and generate 56 more from their coordinatewise mean and standard deviation, floored at 12. We clip proposals to the same range, refine twice, execute the first four controls of the best pair and replan. We stop at success or 60 controls. The native threshold is strictly greater than 95\% overlap. Peak is the maximum coverage from reset to termination.
+
+\paragraph{Near-goal starts.}
+We used ten separate pilot resets to check feasibility before scoring models. We then fixed 200 evaluation seeds starting at 7100000. The target has position $(256,256)$ and angle $\pi/4$. In its local axes we subtract a uniform offset in $[-1,1]\times[6,12]$ from the goal to place the block. We perturb its orientation uniformly by at most 0.01 radians and place the pusher at a displacement in $[-3,3]\times[-21,-18]$ from the block, with all velocities zero. No trial is selected by its outcome.
+
+Each start has 16 target pairs. First displacements from the pusher are uniform in $[-25,25]\times[1,50]$ along the same axes. The second target retreats 20 units along the second axis. Each target lasts four controls. These proposals use privileged alignment and pusher position. The models receive the initial view and commands. The command-only baseline sees the commands directly. Each ranks candidates once. We simulate all choices, including a separate hold, and average over all 16 options for the uniform baseline. We record success at any control and continue the trajectory through control eight to assess the endpoint. The latter is a diagnostic beyond the usual termination rule.
+
+\paragraph{Post hoc coverage refit.}
+The original mixed-policy regressor has 3,600 fitting labels across 400 episodes. Their mean coverage is 4.19\% and their maximum is 61.14\%. After inspecting these labels, candidate feasibility and some initial choices, we generated 225 additional starts from the near-goal distribution with seeds beginning at 7200000. We used the endpoints of all 16 options per start to fit a new regressor of the same size, with the same number of labels and optimizer steps. Both sets of regressors are tested on the same 200 evaluation starts. Training commands, target support, initial states and the number of distinct starts all change together. This follow-up is exploratory. It supplies no near-goal supervision to the standard reset controllers or to JEPA training.

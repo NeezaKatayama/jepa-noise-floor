@@ -2,7 +2,27 @@
 
 JEPAワールドモデルの潜在空間における長期接触予測の頑健性
 
-Yoshito Katayama (2026) · [Read v14](extension/v14/main.pdf) · [Zenodo v14](https://doi.org/10.5281/zenodo.25839005) · [Reproduction guide](extension/v14/README.md)
+Yoshito Katayama (2026) · [Read v15](extension/v15/main.pdf) · [Zenodo v15](https://doi.org/10.5281/zenodo.25839699) · [Reproduction guide](extension/v15/README.md)
+
+## Version 15
+
+**Can a new transition use a better image representation?** We trained 60 Push-T models, pairing ten seeds across three views and two training conditions. All views use the same 74,136-parameter encoder and the same trajectories. Each model was trained over four transitions and evaluated at eight. We froze the encoder and fitted a fresh transition using observed states.
+
+| Input | Observed | Unrolled | Error reduction in points [exploratory 95% interval] |
+| --- | ---: | ---: | ---: |
+| Native 96 × 96 RGB | 42.23% | 43.18% | −0.94 [−3.70, 1.91] |
+| RGB with 3 × 3 cell averages | 41.93% | 41.04% | 0.89 [−2.18, 3.91] |
+| Binary mask maps | 36.80% | 24.54% | 12.26 [9.78, 14.91] |
+
+The reduction was **13.20 percentage points larger with mask maps than native RGB** [9.72, 16.67]. It favored masks in all ten pairs. These maps use the simulator palette to identify the pusher, block and visible target. They supply no centroids or moments. The native and averaged RGB intervals both include zero.
+
+**Geometry and collection policy.** A separate encoder uses masks, centroids and moments. After removing four directions associated with the physical gap, the unrolled encoder retained a nonlinear gap R² of 0.947, while linear R² fell below zero. With equal class weights in readout fitting and evaluation, the error reduction for this engineered encoder was 4.14 points with mixed commands and 1.74 with uniform commands. These five-seed results leave the role of the collection policy partly unresolved.
+
+**Placement.** None of the 60 matched networks solved standard placement on the 50 shared starts. In a separate near-goal diagnostic, the unrolled RGB controller finished above 95% overlap on 2.25% of starts before refitting its coverage head and 49.85% after fitting on disjoint near-goal examples. Commands alone reached 68.50% with that additional supervision. The near-goal proposals use privileged geometry.
+
+[Forecasts](extension/v15/forecasts15.csv) · [Probes](extension/v15/probes15.csv) · [Standard placement](extension/v15/native15.csv) · [Near-goal choices](extension/v15/near15.csv) · [Intervals](extension/v15/intervals15.csv) · [Design and follow-up](extension/v15/protocol15.md)
+
+[Read v14](extension/v14/main.pdf) · [Zenodo v14](https://doi.org/10.5281/zenodo.25839005) · [Reproduction guide](extension/v14/README.md)
 
 ## Version 14
 

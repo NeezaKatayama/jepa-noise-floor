@@ -1,0 +1,21 @@
+\section{Discussion}
+\input{conclusion15}
+The same collection policy supplies images, commands and outcomes. Equal class weight changes the readout and the metric but cannot make the trajectories identical across policies. The models are small, use a fixed training budget and compress each patch early. The tests concern one simulator, one horizon and one event. Larger encoders, natural images and broader controllers remain open.
+
+\section*{Data and code}
+The \href{https://doi.org/10.5281/zenodo.25839699}{reproducibility archive} includes model weights, episode counts, candidate outcomes, code and an analysis log. The \href{https://doi.org/10.5281/zenodo.25839005}{companion archive} documents the one-dimensional experiments, pilot networks and earlier search controls separately.
+
+\clearpage
+\section*{Author contributions and AI assistance}
+Yoshito Katayama led the research direction and manuscript revisions. He focused the study on prediction beyond the training horizon, requested the comparison with recurrent supervised models and the touch ablation, and asked whether exposure to predicted states could explain the gains. He directed the follow-up work on visual inputs, distance decoding, collection policy and placement. His request to compare equally sized networks and to separate near-goal choices from standard placement shaped the present evaluation.
+
+Under Katayama's direction, OpenAI Codex assisted with experimental design, implementation, execution, analysis, manuscript drafting and revision, and preparation of the reproducibility materials. This included the matched image experiments, probe interventions, coverage refit and statistical checks. Claude assisted with English translation.
+
+The author reports no external funding or conflicts of interest.
+
+\begingroup\small
+\bibliographystyle{unsrtnat}\bibliography{refs}
+\endgroup
+\clearpage\appendix
+\input{methods15}
+\end{document}

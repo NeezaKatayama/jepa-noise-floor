@@ -1,0 +1,22 @@
+\section{Does the effect transfer to a new transition?}
+\begin{table}[htbp]\centering\small
+\caption{Eight-control contact error (\%) on the same trajectories. The primary comparison uses a fresh transition. Whitened uses a fresh transition on whitened codes. Reductions are observed minus unrolled, with paired 95\% intervals in percentage points. Wins count seeds with lower error after unrolling.}\label{tab:matched}
+\begin{tabular}{llrrlr}\toprule
+Transition & Input & Obs. & Unr. & Reduction & Wins\\\midrule
+\input{errorsrows15}
+\end{tabular}
+\end{table}
+
+\paragraph{Mask maps.}
+With binary masks alone, unrolled training reduced error from 36.80\% to 24.54\% after transition replacement. All ten seed pairs favored unrolling. The reduction persisted after whitening and refitting (11.80 points). The main comparison therefore requires neither explicit centroids nor spatial moments. The masks still provide object identity through thresholds specific to this renderer.
+
+\paragraph{Native RGB.}
+The fresh transition made errors on 42.23\% of windows with the observed-input encoder and 43.18\% with the unrolled encoder (Table~\ref{tab:matched}). The estimated reduction was $-0.94$ points $[-3.70,1.91]$. Four of ten seeds favored unrolling. The intervals also include zero when we retain the original transitions or whiten the codes before refitting.
+
+\input{interaction15}
+
+\subsection{What changes when contact is rare?}
+The mixed policy produced contact in 50.72\% of test windows. With commands drawn independently of the scene before reset, this fell to 14.97\%. We therefore repeated the readout comparison for two separate pipelines trained under both policies. We weighted contact and noncontact equally during readout fitting and evaluated balanced error on the original test episodes.
+
+\input{policy15}
+\input{geometry15}

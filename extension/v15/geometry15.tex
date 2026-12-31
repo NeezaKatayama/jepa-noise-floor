@@ -1,0 +1,20 @@
+\section{Gap remains decodable after projection}\label{sec:gap}
+A separate encoder combines palette masks, centroids and moments. With the mixed collection policy, its error after transition replacement falls from 22.45\% to 18.33\% over five paired seeds. Whitening reduces the size of this difference but leaves a 2.41-point reduction $[0.85,4.06]$. We use this setting to ask what the code retains about the physical gap between pusher and block.
+
+\begin{table}[htbp]\centering\small
+\caption{Gap probes on held-out frames and eight-control error after refitting. Both encoders use engineered features and whitening. Each random control averages three subspaces of the same dimension. Higher $R^2$ and lower error are better.}\label{tab:gap}
+\begin{tabular}{lrrr@{\qquad}rrr}\toprule
+& \multicolumn{3}{c}{Observed inputs} & \multicolumn{3}{c}{Unrolled inputs}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Removal & Linear & Nonlinear & Error (\%) & Linear & Nonlinear & Error (\%)\\\midrule
+\input{gaprows15}
+\end{tabular}
+\end{table}
+
+\paragraph{Access to gap.}
+On intact codes, unrolling increased linear $R^2$ by 0.283 $[0.220,0.348]$. A two-hidden-layer probe recovered gap well from either encoder. Its gain was 0.020 $[0.012,0.030]$. Mean covariance effective rank before whitening was 6.99 for observed inputs and 5.52 for unrolling, out of 16 possible dimensions. The gain in linear access therefore coexisted with variance concentrated in fewer directions.
+
+\paragraph{Removal and recovery.}
+We removed the fitted linear gap direction and then, in a separate test, the span of four regressions targeting distance, proximity at two scales and near-zero gap (Appendix~\ref{app:geometry}). Removing four directions drove linear $R^2$ slightly below zero, meaning the probe did worse than the test mean. The nonlinear probe still reached 0.947 on the unrolled code. Its difference from random four-axis removal was $-0.001$ $[-0.010,0.006]$.
+
+In the unrolled encoder, removing four gap directions raised contact error from 22.74\% to 24.92\%. Random removal gave 25.52\%. The paired difference, targeted minus random, was $-0.60$ points $[-1.76,0.67]$. The remaining coordinates support nonlinear gap estimates. Refitting can also exploit other cues, so we cannot infer whether the original predictor used gap.

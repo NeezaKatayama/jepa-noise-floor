@@ -1,0 +1,11 @@
+\begin{table}[htbp]\centering\small
+\caption{Balanced error (\%) with equally weighted fitting classes. Both image models use replacement transitions. The command-only classifier has one fit per policy and no encoder. Its value occupies the first numeric column.}\label{tab:policy}
+\begin{tabular}{llrrl}\toprule
+Policy & Input & Obs. & Unr. & Reduction (points)\\\midrule
+\input{policyrows15}
+\end{tabular}
+\end{table}
+
+With the engineered encoder, the weighted reduction was 4.14 points under mixed commands and 1.74 points under uniform commands. In the latter setting equal weighting reduced the unrolled model's balanced error from 19.35\% to 13.31\% (Table~\ref{tab:weight}). Both evaluations already give each class the same weight. The change comes from how we fit the readout.
+
+\input{policyfinding15}

@@ -1,0 +1,56 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,graphicx,booktabs,microtype,xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
+
+\hypersetup{pdftitle={Robustness of Contact Prediction in JEPA Latent Space Beyond the Training Horizon},pdfauthor={Yoshito Katayama}}
+\title{\bfseries Robustness of Contact Prediction\\in JEPA Latent Space Beyond the Training Horizon}
+\author{Yoshito Katayama\\[2pt] {\small Undergraduate Student, Keio University, Tokyo, Japan}\\ {\small \href{mailto:yoshito0505@keio.jp}{yoshito0505@keio.jp} $\cdot$ ORCID \href{https://orcid.org/0009-0005-5842-2438}{0009-0005-5842-2438}}}
+\setlength{\belowcaptionskip}{5pt}
+\date{}
+\setlength{\intextsep}{10pt}
+\setlength{\textfloatsep}{10pt}
+\renewcommand{\arraystretch}{1.09}
+\raggedbottom
+\begin{document}\maketitle
+\input{abstract}
+\section{Introduction}
+A world model can predict a collision by locating the objects, by recognizing a command that tends to cause contact, or by combining both cues. A second ambiguity arises when training on predicted states improves the forecast. The transition may have learned to tolerate its own errors. The image encoder may also have changed in a way that helps another predictor.
+
+We ask whether the second effect survives a change in visual input. We use Push-T, where a circular pusher must move a T-shaped block onto a target. The event to predict is a collision during the eighth control interval, twice the training horizon. We give the model one initial image and the eight commands. Earlier contact alone does not count.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{overview15}
+\caption{Four tests of what the model learns. The first two compare identical convolutional encoders across inputs. The third examines a separate encoder with engineered geometry. The fourth uses each model's own transition to select actions. The icons are schematic.}
+\label{fig:overview}
+\end{figure}
+
+We match architectures across inputs, remove directions that encode distance, and check whether a model can select a push that places the block.
+
+\section{Comparing image representations}
+\paragraph{Why replace the transition?}
+A joint-embedding predictive architecture (JEPA) predicts a future representation \citep{lecun2022path}. We use the projected Gaussian regularizer of LeJEPA \citep{balestriero2025lejepa} with action-conditioned prediction from images, as in LeWorldModel \citep{maes2026lewm}. Our models use only vision and commands. ContactWorld \citep{zhang2026contactworld} also studies tactile representations.
+
+Training on predicted states has precedents in neural simulation and in JEPA. The pushforward trick exposes a solver to its predictions \citep{brandstetter2022}. \citet{list2024} separate this exposure from gradient propagation. V-JEPA~2-AC combines teacher forcing with a two-step rollout loss \citep{assran2025}. Our question is narrower. Can a newly trained transition use the frozen image representation more effectively after unrolled training? This test measures transfer under a fixed fitting procedure. It does not identify a mechanism unique to JEPA.
+
+\paragraph{Three inputs to one network.}
+We render the same trajectories at $96\times96$ and compare three views.
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item \textbf{Native RGB} retains every pixel up to the first learned layer.
+\item \textbf{Averaged RGB} replaces each $3\times3$ cell with its rounded mean color, replicated to the original size. This removes within-cell detail at fixed model capacity.
+\item \textbf{Mask maps} use three binary channels for the visible pusher, block and target. They use the simulator palette and omit centroids and moments.
+\end{itemize}
+Each of the three matched encoders has 74,136 trainable parameters. All three first apply a learned convolution with kernel and stride six. This layer can learn unequal weights within a patch, but it still reduces spatial resolution early. The two RGB views isolate the chosen averaging operation. The mask comparison changes the available visual cues while holding the network fixed.
+
+\paragraph{Training and transfer.}
+For every four-transition window, both models predict all four future codes. The observed-input model starts each transition from the encoded frame at that step. The unrolled model starts from the first encoded frame and feeds predictions back with gradients. We pair initialization, sampled windows, regularizer projections and update counts across views and training conditions.
+
+For the primary test we freeze each encoder, discard its transition and train a fresh transition on observed codes. We then predict freely for eight controls and fit a binary classifier to the predicted endpoint on separate episodes. A second refit whitens the codes using training frames. This tests sensitivity to scale and covariance. Appendix~\ref{app:training} gives the full protocol.
+
+\paragraph{Data and uncertainty.}
+In the main study, 70\% of target draws use the block position. We use 2,400 episodes to train each model, 400 to fit readouts and 400 to test them. We score nine overlapping windows per test episode. Differences use ten paired training seeds for the matched networks. We report exploratory 95\% intervals from 10,000 paired bootstrap draws over seeds and whole episodes. A positive error reduction favors unrolled training. An interval spanning zero leaves the sign unresolved.
+\input{results15}
+\input{control15}
+\input{closing}
