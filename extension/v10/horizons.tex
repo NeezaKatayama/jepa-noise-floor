@@ -1,0 +1,16 @@
+
+\begin{table}[htbp]\centering\small
+\caption{Independent episodes. The two JEPA columns give mean error (\%). Differences are unrolled minus one-step error in percentage points. Each row uses 80,000 test examples. Horizons share episodes.}
+\label{tab:long}
+\input{longtable}
+\end{table}
+Refitting the classifier at each horizon narrowed the twenty-step difference to 5.180 points (Table~\ref{tab:long}). The unrolled model still had lower error in every seed. The result therefore persisted when the readout was allowed to adapt to the longer horizon.
+
+\subsection{When does supervision transfer?}
+\begin{table}[htbp]\centering\small
+\caption{Contact error (\%) with fixed heads. The original and independent step-nine columns use different episodes. Dense 9 changes only label timing relative to terminal supervision. Dense 10 matches the unrolled JEPA window distribution. The last two rows exclude the touch channel.}
+\label{tab:supervision}
+\input{supervision}
+\end{table}
+
+\input{transfer}

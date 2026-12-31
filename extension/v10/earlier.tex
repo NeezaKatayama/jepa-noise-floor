@@ -1,0 +1,10 @@
+\section{Earlier Push-T pilot}\label{app:first}
+We trained small convolutional JEPAs from scratch in \href{https://pypi.org/project/gym-pusht/0.1.8/}{gym-pusht 0.1.8}. We compared one-step, four observed transitions and four unrolled transitions. We used five paired initializations on a common training set of 560 episodes. Each model received only images and actions. No contact labels entered representation training. 
+
+\paragraph{Contact forecasting.}
+Each 16-control episode uses a new target every four controls. With probability 0.7 the target is the current block position plus Gaussian offsets of standard deviation 50. Otherwise it is uniform in $[25,487]^2$. We clip targets to $[20,492]^2$. Thus commands may convey state information. For every valid four-action window starting at a recorded post-action image, the label records a pusher--block collision in the fourth control interval. Wall collisions are excluded. We fit a separate classifier on predicted codes from 200 episodes and test on another 200. Windows overlap within episodes. We summarize variation over initializations, without treating windows as independent replicates.
+
+\paragraph{Planning.}
+For 50 new initial conditions shared across all methods, a planner samples 64 target positions uniformly in $[20,492]^2$ at each decision. It predicts four steps per candidate with the target held constant. It selects the candidate with the smallest predicted squared code distance to any of four goal images showing the block in the target pose and the pusher at different corners. It executes the command for up to four controls and replans, for at most 60 controls. Success requires over 95\% goal coverage. We also report peak coverage, including the initial state, and a post hoc baseline executing the first random proposal. The 50 starts are reused across training seeds.
+
+\input{imageresults}

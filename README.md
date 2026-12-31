@@ -1,8 +1,24 @@
-# Training Through Predictions Improves Contact Forecasting in a JEPA World Model
+# Twenty-Step Contact Forecasting with a JEPA Trained on Ten-Step Rollouts
 
-Yoshito Katayama (2026) · [Read v9](extension/v9/main.pdf) · [Zenodo v9](https://doi.org/10.5281/zenodo.25837565) · [Reproduction guide](extension/v9/README.md)
+Yoshito Katayama (2026) · [Read v10](extension/v10/main.pdf) · [Zenodo v10](https://doi.org/10.5281/zenodo.25837771) · [Reproduction guide](extension/v10/README.md)
+
+## Version 10
+
+**At twice the training horizon**, contact error on a one-dimensional pushing task was 2.310% after ten-step training and 10.734% after one-step training. The same 80,000 independent trajectories were evaluated at steps 9, 15 and 20, holding each step-nine classifier fixed. Error grew by 0.561 versus 7.711 percentage points between steps 9 and 20. The difference in growth was positive in all 20 seeds. The comparison is exploratory and reuses the v9 test results. [Paired analysis](extension/v10/growth.csv) · [Figure](extension/v10/figures/transfer.pdf) · [Action distribution audit](extension/v10/audit.md)
+
+**New Push-T image study.** We trained 15 models on a common set of 2,400 simulated episodes. Color masks and spatial moments were computed from RGB frames. Each contact horizon used a separately trained probe. The third column below is a post hoc test of selecting an action sequence that makes contact at step eight.
+
+| Training | Eight-step contact error | Terminal contact after selection | Standard placement success |
+|---|---:|---:|---:|
+| One step | 27.67% | 52.8% | 0% |
+| Four observed transitions | 24.22% | 67.8% | 0% |
+| Four predicted transitions | 17.71% | 74.3% | 0% |
+
+Contact gains did not translate to successful block placement. A separate reachable-goal ranking diagnostic admitted a shortcut using the visible pusher. See the paper for controls and limitations. [Forecasts and planning](extension/v10/push_scores.csv) · [Additional control trials](extension/v10/selection.csv) · [Weights](extension/v10/weights)
 
 ## Version 9
+
+[Previous paper](extension/v9/main.pdf) · [Zenodo v9](https://doi.org/10.5281/zenodo.25837565) · [Reproduction guide](extension/v9/README.md)
 
 When does training on predicted states help a JEPA forecast contact? In one-dimensional pushing, the benefit persisted beyond the training horizon and after removing the touch channel. The supervised comparison depends strongly on when the model receives labels.
 
