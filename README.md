@@ -1,10 +1,18 @@
 # Noise Stability of Discrete Modes in Gaussian-Regularized JEPA World Models
 
-Yoshito Katayama (2026) · [Revised paper and supplement, v2](https://doi.org/10.5281/zenodo.25829342) · [Original preprint](https://doi.org/10.5281/zenodo.25786044)
+Yoshito Katayama (2026) · [Latest paper and supplement, v3](https://doi.org/10.5281/zenodo.25830254) · [v2](https://doi.org/10.5281/zenodo.25829342) · [Original preprint](https://doi.org/10.5281/zenodo.25786044)
 
 If the latent of a JEPA world model is exactly isotropic Gaussian and is read through Gaussian noise of scale τ, no encoder or decoder can identify a binary mode with an error below a floor that does not depend on the latent dimension. For balanced modes the floor is arctan(τ)/π. The experiments test when trained encoders approach this floor and when they escape it.
 
-## Reproducing the revision
+## Version 3
+
+[Read the paper](extension/paper/main.pdf) or follow the [reproduction instructions](extension/README.md). The manuscript and its typesetting files in extension/paper are © 2026 Yoshito Katayama, all rights reserved. The repository's MIT license applies to the code.
+
+Selected World A–C contrasts now cover 20 seeds. [Seed-level results](extension/seeds.csv) and [paired comparisons](extension/effects.csv) distinguish the pooled estimates from the added seeds. In World B, nine-step predictions yielded 3.03% mean contact error versus 0.545% with energy-matched isotropic noise. In simulated Push-T, neither noisy image probe beat the constant baseline on average. The five image runs per method share a single set of episodes.
+
+Yoshito Katayama conceived and directed the study, proposed the connection to dynamical systems reconstruction, and directed the follow-up investigations into training horizon, prediction errors, seed variation and image inputs. The paper details author contributions and AI assistance on page 18.
+
+## Reproducing version 2
 
 The [supplement](supplement/README.txt) contains the unpacked Zenodo archive. The root scripts reproduce the original study. To regenerate the revised analyses from saved runs, use a Python 3.13 environment with NumPy, SciPy, PyTorch and Matplotlib. The verification run used versions 2.2.4, 1.16.0, 2.16.0 and 3.10.1, respectively. The archived requirements retain the original pins.
 
