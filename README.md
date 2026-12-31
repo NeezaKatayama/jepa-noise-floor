@@ -1,6 +1,16 @@
 # Twenty-Step Contact Forecasting with a JEPA Trained on Ten-Step Rollouts
 
-Yoshito Katayama (2026) · [Read v10](extension/v10/main.pdf) · [Zenodo v10](https://doi.org/10.5281/zenodo.25837771) · [Reproduction guide](extension/v10/README.md)
+Yoshito Katayama (2026) · [Read v11](extension/v11/main.pdf) · [Zenodo v11](https://doi.org/10.5281/zenodo.25837998) · [Reproduction guide](extension/v11/README.md)
+
+## Version 11
+
+Training on predicted states reduced nine-step contact error from **3.03% to 1.70%**. On independent episodes at twice the training horizon, twenty-step error fell from **10.73% to 2.31%**. Without the touch sensor the corresponding reduction was **14.57% to 4.87%**. All three comparisons favored unrolled training in every paired seed.
+
+[Figure 1 on shared axes](extension/v11/figures/transfer.pdf) · [Explicit label counts](extension/v11/labels.csv) · [Paired differences](extension/v11/paired.csv)
+
+The fixed JEPA classifier used 4,000 labeled examples per seed. Direct terminal supervision used 20,000 labels, Dense 9 used 180,000, and Dense 10 used 240,000 distinct episode–time labels across overlapping windows. The unmasked JEPA also receives a noisy contact cue in its observations. The mean twenty-step difference from Dense 10 was uncertain. The revised manuscript moves the additional readout results and Push-T studies to the appendices.
+
+[Read v10](extension/v10/main.pdf) · [Zenodo v10](https://doi.org/10.5281/zenodo.25837771) · [Reproduction guide](extension/v10/README.md)
 
 ## Version 10
 

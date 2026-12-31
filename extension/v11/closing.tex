@@ -1,0 +1,23 @@
+\section{Discussion}
+At twice the training horizon, the unrolled model retained much of its step-nine accuracy with a fixed classifier. The gap to one-step training persisted after refitting the classifier and after removing the touch cue. At step nine, training on predicted inputs reduced contact error even when gradients could not pass through those inputs. Restoring temporal gradients yielded a smaller additional reduction. This pattern is consistent with a benefit from practicing on states encountered during forecasting. We did not measure the change in the training distribution directly. The intervention can also change the representation learned by the encoder.
+
+The main result concerns a deterministic, one-dimensional task. Contact prevalence and the chance of reaching a wall change with the horizon. The observed error growth reflects both changes in the task and accumulated prediction error.
+
+The small Push-T image pilot showed no clear improvement in contact prediction. In the expanded study, contact prediction improved, but standard block-placement success remained zero in every condition (Appendices~\ref{app:first} and~\ref{app:expanded}). The evidence does not establish improved manipulation.
+
+\section*{Data and code}
+The \href{https://doi.org/10.5281/zenodo.25837998}{reproducibility archive} includes the simulator, model weights for the expanded image study, label-count audit, per-seed results and analysis code.
+
+\section*{Contributions and disclosures}
+Yoshito Katayama formulated the research question, directed the experimental comparisons and identified the need for a supervised model that advances one action at a time. He proposed evaluating horizons beyond the training window and narrowing the claim to the effect of feedback within JEPA. He also requested tests of supervision timing and touch removal and an audit of the action distribution. Claude assisted with English translation. Codex assisted with experimental design, implementation, execution, analysis, writing, both RGB studies and preparation of the reproducibility materials. The author reports no external funding or conflicts of interest.
+
+\small
+\bibliographystyle{unsrtnat}\bibliography{refs}
+\appendix
+\normalsize
+\input{details}
+\input{earlier}
+\input{pilotdetails}
+\input{images}
+\input{visiondetails}
+\end{document}
