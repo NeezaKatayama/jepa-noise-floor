@@ -6,6 +6,9 @@ We resized each $96\times96$ RGB image to $112\times112$ by bicubic interpolatio
 \paragraph{Learned adapter.}
 A shared linear map with GELU reduces each patch to eight features. We concatenate the resulting 512 numbers in spatial order and apply a 128-unit GELU layer followed by a 16-unit linear output. The adapter has 68,248 trainable parameters. Both conditions use the same residual transition as the mask models. We replaced this transition and trained the classifier as in Appendix~\ref{app:vision}. We inspected early output before expanding the initial four pairs to ten without changing training. The mean reduction was 4.63 points for seeds 0--3 and 1.70 for seeds 4--9. The shared test episodes also informed earlier analyses. These comparisons are exploratory.
 
+\paragraph{New evaluation sample.}
+After the initial comparison, we fixed the models and readout procedure and drew 800 mixed-policy episodes with seeds 4900000--4900799. We verified that every rebuilt classifier reproduced the old per-episode counts before scoring the new windows. Of the 7,200 windows, 3,698 were positive. All ten pairs favored feedback after replacement. The gain over commands alone was 6.30 points $[4.24,8.43]$. Final-image errors were 23.58\% and 22.98\%. We used the same paired resampling scheme as in Section~3.3. These episodes test new starts under the same policy and training runs.
+
 \subsection{A finite test of sensitivity to the starting frame}
 For a fixed eight-control window, restart the forecast at the true frame $j$ and predict to the same endpoint, for $j=0,\ldots,7$. Each restart uses the remaining commands. Let $q_j$ be the resulting logit of a shared classifier and $m_j=yq_j$ the signed margin for label $y\in\{-1,1\}$. Writing $[v]_+=\max(v,0)$ gives a lower bound
 \begin{equation}\label{eq:bound}

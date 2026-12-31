@@ -6,7 +6,7 @@ Yoshito Katayama (2026) · [Read v18](extension/v18/main.pdf) · [Zenodo v18](ht
 
 ## Version 18
 
-**Which part of the forecasting advantage survives a new transition?** On Push-T, we froze the learned encoder and trained a replacement transition on observed states. We then compared eight-step forecasts with separate classifiers that saw the real final image. Each row uses the same 3,600 evaluation windows. The reported errors use ordinary class frequencies.
+**Which part of the forecasting advantage survives a new transition?** On Push-T, we froze the learned encoder and trained a replacement transition on observed states. We then compared eight-step forecasts with separate classifiers that saw the real final image. The first comparison below uses the same 3,600 evaluation windows in every row. The reported errors use ordinary class frequencies.
 
 | Visual input | Forecast, observed training | Forecast, unrolled training | Final image, observed training | Final image, unrolled training |
 | --- | ---: | ---: | ---: | ---: |
@@ -16,6 +16,8 @@ Yoshito Katayama (2026) · [Read v18](extension/v18/main.pdf) · [Zenodo v18](ht
 | RGB, DINOv2 with learned adapter | 33.28% | 30.41% | 22.34% | 22.86% |
 
 With a frozen DINOv2 backbone, unrolling improved prediction by **2.87 points** (exploratory paired 95% interval 1.01 to 4.89). The command-only reference made 35.00% errors. The corresponding improvement on real final frames was −0.52 points (−1.87 to 0.84). This comparison depends on the readout, and a collision can end before the frame is sampled.
+
+**Check on 800 new Push-T episodes.** We [fixed the evaluation protocol](extension/v18/holdout/protocol.md) before generating an additional 7,200 windows. For the same ten DINOv2 pairs, fresh-transition error fell from **33.93% to 29.62%** (gain 4.31 points, paired interval 2.76 to 6.09). Commands alone gave 35.92%. The gain on real final images was 0.60 points (−0.54 to 1.73). The difference in gains was 3.71 points (2.17 to 5.36). These are new test episodes with the same fitted models and collection policy. [Scores and replay](extension/v18/holdout)
 
 In one dimension, the first four paired runs retained a 3.50-point advantage at step twenty after replacement (8.01% to 4.51%). The twenty-seed comparison below uses the original transitions. No learned planner solved standard placement. The state-based FetchPush comparison was inconclusive. See the appendices for the readout loss, planning, the second simulator and the separate LeWorldModel reference.
 
