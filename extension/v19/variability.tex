@@ -1,0 +1,34 @@
+\begingroup
+\setlength{\intextsep}{6pt}
+\setlength{\belowcaptionskip}{2pt}
+\renewcommand{\arraystretch}{1.01}
+\section{Paired variation and sensitivity}\label{app:seeds}
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Contact error (\%) for each new seed with observed-input replacements. The last two columns are reductions on actual images in points. All rows use the same new test episodes.}\label{tab:seeds}
+\begin{tabular}{lrrrrrr}\toprule
+ &\multicolumn{4}{c}{Forecast error}&\multicolumn{2}{c}{Image reduction}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}
+Seed & O-cut & P-cut & O & P & Cut & Full\\\midrule
+\input{tables/seeds}
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]\centering\footnotesize
+\caption{First minus second error (points) by replacement input. Difference subtracts the detached contrast from the full contrast. The last rows detach intermediate inputs within one training policy.}\label{tab:extra}
+\begin{tabular}{llll}\toprule
+Contrast & Observed & Detached predictions & Full predictions\\\midrule
+\input{tables/extra}
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Diagnostic reductions for O-cut minus P-cut with seed-only intervals. The other columns describe association with reductions in forecast error. $\rho$ is Spearman correlation. Ranges give the smallest and largest Pearson correlations obtained by omitting one pair.}\label{tab:robust}
+\begin{tabular}{llrrrr}\toprule
+& &\multicolumn{2}{c}{Cut} &\multicolumn{2}{c}{Full}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Quantity & Change (95\% interval) & $\rho$ & Range & $\rho$ & Range\\\midrule
+\input{tables/associations}
+\end{tabular}
+\end{table}
+These sensitivity checks reuse the observed-input replacement fits. All diagnostic changes and correlations are computed from unrounded values before averaging. Negative changes indicate that the feedback model has a larger value of that quantity.
+\endgroup

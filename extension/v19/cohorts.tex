@@ -1,0 +1,33 @@
+\section{Training seeds, test starts and earlier visual controls}\label{app:cohorts}
+\paragraph{Which source of variation changed?}
+In the original study, the estimated reduction with the DINOv2 adapter on 400 episodes was 4.63 points in seeds 0--3 and 1.70 in seeds 4--9. The decision to extend the series followed inspection of initial outputs. The next 800 episodes tested those same ten pairs. Our new study changes training seeds as well as the 800 test starts.
+
+\begin{table}[htbp]\centering\small
+\caption{Full-gradient encoders with observed-input replacements on two samples of 800 episodes. Prior denotes seeds 4900000--4900799 for the environment. New denotes 7920000--7920799. Errors are percentages. Reductions are points.}\label{tab:cohorts}
+\begin{tabular}{llrrlr}\toprule
+Model seeds & Test starts & O & P & Reduction (95\% interval) & Wins\\\midrule
+\input{tables/cohort}
+\end{tabular}
+\end{table}
+
+\input{cohortfinding}
+\paragraph{Reusing old observations.}
+The classifiers are reconstructed on the same 400 fitting episodes. For each previous encoder we verify the per-episode mistakes on its prior 800 starts. We use identical indices for both sides of a contrast. Rows sharing either models or starts in Table~\ref{tab:cohorts} are dependent.
+
+\begin{table}[htbp]\centering\small
+\caption{Earlier comparison on the initial 400 test episodes. Columns show original encoder training. The forecast uses a fresh observed-input transition. The last column compares reductions in points. These are separate from both 800-episode samples.}\label{tab:old}
+\begin{tabular}{lrrrrl}\toprule
+&\multicolumn{2}{c}{Forecast} & \multicolumn{2}{c}{Final image} &\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Input & O & P & O & P & $D$ (95\% interval)\\\midrule
+Masks + geometry &22.45&18.33&18.26&16.48&$2.33\ [0.88,3.83]$\\
+Masks alone &36.80&24.54&21.79&20.41&$10.87\ [8.41,13.36]$\\
+RGB, small CNN &42.23&43.18&44.71&43.71&$-1.94\ [-4.50,0.69]$\\
+RGB, DINOv2 &33.28&30.41&22.34&22.86&$3.39\ [1.58,5.29]$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Dependence on visual input.}
+The geometric model uses hand-derived mask centroids and moments, with five paired initializations. The mask-only and small RGB convolutional models use the same architecture with ten pairs each. The pretrained model changes the backbone, spatial sampling and training history. Only comparisons within a row preserve the encoder design.
+
+The original command-only reference made 35.00\% errors. Both small RGB fits were worse. The DINOv2 result therefore does not establish that an arbitrary RGB encoder will benefit. This input dependence motivated the focus on a fixed backbone and newly trained adapters.

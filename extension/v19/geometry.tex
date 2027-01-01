@@ -1,0 +1,21 @@
+\section{Do the codes become easier to predict?}\label{sec:diagnosis}
+A contact decision can depend on a few directions in latent space. Does the advantage also appear in errors averaged over the whole code? We test the fresh observed-input transitions.
+
+\subsection{Errors in latent space}
+We measure squared error against the actual code at the same horizon, normalized by training variance ($V_h$), and error after whitening with the training covariance ($Q_h$). The first removes global scale. The second also compensates for directional scale and correlations. We also measure the effective rank of the covariance and the local sensitivity of the transition. Appendix~\ref{app:geometry} defines each statistic.
+
+\begin{table}[htbp]\centering\small
+\caption{Diagnostics on frozen encoders with fresh observed-input transitions. The first four columns are means over new seeds. The last two report Pearson correlation across ten seed pairs between reductions in the row quantity and in contact error. Both reductions use observed minus feedback.}\label{tab:metrics}
+\begin{tabular}{lrrrrrr}\toprule
+&\multicolumn{4}{c}{Encoder training}&\multicolumn{2}{c}{Correlation}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}
+Quantity & O-cut & P-cut & O & P & Cut & Full\\\midrule
+\input{tables/metrics}
+\end{tabular}
+\end{table}
+
+\input{geomfinding}
+\subsection{Local sensitivity and contact}
+\input{jacfinding}
+\paragraph{Limits of inference.}
+With ten pairs, a single run can strongly affect a correlation. Appendix~\ref{app:seeds} reports rank correlations and leave-one-pair-out ranges. None of these associations establishes mediation. In particular, local sensitivity alone cannot tell us how often a perturbation crosses a decision boundary.

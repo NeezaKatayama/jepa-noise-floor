@@ -1,0 +1,17 @@
+\section{One-dimensional protocol and controls}\label{app:oned}
+\input{task}
+
+Each seed supplies 20,000 training episodes with 12 transitions. We draw batches of 512 episodes with replacement. Starts are uniform on $\{0,1,2\}$ for the ten-transition window. The encoder and transition residual each have two 128-unit GELU layers. Both ten-target conditions use the same initialization, window draws, optimizer and regularization draws. Each uses 3,000 AdamW updates with the same weight decay and peak learning rate as the image models. The fresh transition uses the same residual architecture with a scalar action. We fit it on observed inputs only, with frozen targets and no encoder loss.
+
+\paragraph{Two independent evaluation sets.}
+For each seed we generate 12,000 nine-step episodes. We set aside the first 4,000, fit each readout on the next 4,000 and test on the last 4,000. Each readout standardizes its forecast and has two 64-unit GELU layers. We use 500 Adam updates at 0.003 with batches of 1,024. We retain each fitted classifier, including its scaling, and test it at steps 9, 15 and 20 on the last 4,000 of a separate set of 12,000 twenty-step episodes. There are no intervening observations during a rollout. The two step-nine estimates refer to different test sets.
+
+\begin{table}[htbp]\centering\small
+\caption{Context from the earlier one-dimensional study. Ordinary error (\%) on long episodes with fixed heads and original transitions, averaged over twenty seeds. Labels count distinct episode--time pairs used as supervised targets or for probe fitting.}\label{tab:supervised}
+\input{supervision}
+\end{table}
+
+\paragraph{Supervision and touch.}
+The terminal classifier uses the recurrent predictor with an affine head supervised at step nine. Dense 9 uses all nine labels. Dense 10 uses ten labels per sampled window, covering all twelve post-action times across updates. The masked variants set the last observation coordinate to zero throughout training, readout fitting and evaluation. With touch present, the encoder sees a noisy contact cue even without a contact loss. Label counts alone do not determine sample efficiency.
+
+The no-touch test compares one-step training with unrolling. We have no matched ten-observation refit without touch. This task has deterministic position updates and noisy observations. Its horizon results need not carry over to image observations.

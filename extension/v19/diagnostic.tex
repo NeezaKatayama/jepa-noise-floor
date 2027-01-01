@@ -1,0 +1,28 @@
+\section{Measuring the geometry of a fitted model}\label{app:geometry}
+\paragraph{Scale and effective rank.}
+For each frozen adapter, let $\mu$ and $C$ be the sample mean and covariance of the actual codes of all valid training frames. We exclude test and classifier-fitting frames. If $\lambda_i$ are the eigenvalues of $C$, define
+\begin{equation}\label{eq:rank}
+ p_i=\frac{\lambda_i}{\mathrm{tr}(C)},\qquad
+ r(C)=\exp\!\left(-\sum_{i=1}^{16}p_i\log p_i\right).
+\end{equation}
+This entropy of the normalized covariance spectrum gives an effective number of variance-bearing directions. It equals 16 for an isotropic covariance and approaches one when nearly all variance lies on one axis. It does not count physical factors or contact-relevant coordinates.
+
+\paragraph{Forecast error.}
+For each eight-control test window we compare the free forecast with the actual image code at the same time. With $d_h=\hat z_{t+h}-E(O_{t+h})$, the two reported losses are
+\begin{equation}\label{eq:errors}
+ V_h=\frac{\mathbb{E}\|d_h\|_2^2}{\mathrm{tr}(C)},\qquad
+ Q_h=\frac{1}{16}\mathbb{E}\|C^{-1/2}d_h\|_2^2,
+ \qquad h\in\{1,4,8\}.
+\end{equation}
+We average over the same window starts at every horizon. $V_h$ removes a common change of scale but weights directions by their contribution to squared error. $Q_h$ measures errors in units of training standard deviations along the principal axes. The recorded covariances have positive eigenvalues. We apply the inverse square root without truncation. Whitening here changes the metric used for evaluation only.
+
+\paragraph{Local sensitivity.}
+Fix a real initial code and the first action in each episode. We differentiate the full residual transition, including its identity term. In the coordinates $w=C^{-1/2}(z-\mu)$ the corresponding derivative is
+\begin{equation}\label{eq:jac}
+ J=\frac{\partial f(z,a)}{\partial z},\qquad
+ J_w=C^{-1/2}JC^{1/2}.
+\end{equation}
+We average the largest singular value over the 800 initial states. This measures the largest local amplification of an infinitesimal perturbation with action held fixed. We check the implementation against central finite differences in double precision. This statistic does not bound the derivative at unvisited inputs or the product of derivatives along an entire rollout.
+
+\paragraph{Why the two metrics can disagree.}
+Under an invertible affine change of code with linear part $A$, the transformed error is $Ad_h$ and covariance is $ACA^\top$. The resulting quadratic form in $Q_h$ is unchanged. The same need not hold for $V_h$ or effective rank. The argument applies when we transform the predictions along with the code. Refitting the transition in different coordinates can itself change what the optimizer learns.

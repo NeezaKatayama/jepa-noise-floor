@@ -1,0 +1,23 @@
+\section{A fixed classifier in one-dimensional pushing}\label{sec:long}
+We now apply the same replacement test in a second setting. The pusher moves along a line and can move the block only to the right. The observation includes two noisy position profiles and a noisy contact reading. The model sees just the first observation and a sequence of actions at evaluation. It must classify contact at the final instant. Appendix~\ref{app:oned} gives the simulator and the comparisons without touch.
+
+\subsection{Twenty paired transitions}
+Each encoder is jointly trained on ten targets per window with either observed or predicted inputs and full gradients. We first regenerate both original models and check all short and long test counts against the earlier records. We then replace the transition with a fresh one trained on ten observed inputs per window. Each transition has its own step-nine classifier. We keep it fixed through step twenty. All methods are compared on the same episodes within a seed.
+
+\begin{table}[htbp]\centering\small
+\caption{Error (\%) on long trajectories across twenty seeds. Each classifier was fitted on separate, shorter trajectories. Each horizon contains 80,000 decisions.}\label{tab:oned}
+\begin{tabular}{llrrr}\toprule
+Transition & Encoder training & Step 9 & Step 15 & Step 20\\\midrule
+\input{tables/oned}
+\end{tabular}
+\end{table}
+\input{longfinding}
+\begin{table}[htbp]\centering\small
+\caption{Step-twenty reductions in points before and after replacement. O and P are errors (\%) after replacement. The first four seeds appeared in the pilot. Intervals use 100,000 paired seed draws. The pooled row includes both subsets.}\label{tab:subsets}
+\begin{tabular}{lrrrlr}\toprule
+Seeds & Original gain & O & P & Fresh gain & Wins\\\midrule
+\input{tables/subset}
+\end{tabular}
+\end{table}
+\subsection{Revisiting the original optimization gap}
+\input{warmfinding}

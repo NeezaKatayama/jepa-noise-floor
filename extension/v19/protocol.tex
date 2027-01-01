@@ -1,0 +1,17 @@
+\section{Push-T experiments}
+\subsection{Data and training}
+A circular pusher acts on a T-shaped block. Our target is contact between them at any time during the eighth control interval. A brief impact can end before the final frame. Conversely, a frame can show two objects close together without establishing that they collided.
+
+Training uses 2,400 episodes, followed by 400 distinct episodes for fitting the readouts. There are 16 controls per episode with one absolute target held for four controls. With probability 0.7 the collection policy samples a target near the current block. The remaining targets are uniform. A command sequence can therefore reveal something about the block. We include a command-only reference and two supervised models using the initial image and the commands. Appendix~\ref{app:training} gives the full procedure.
+
+We encode the entire RGB frame with frozen DINOv2-S/14. A fixed transform learned from training patches and a trainable 68,248-parameter adapter give the code. We use four targets per training window, matching initialization, minibatches and regularization draws within seed. Both joint training and replacement use 3,000 updates. The primary classifier is fitted on eight-step forecasts. We separately fit a classifier at four steps and carry it forward unchanged. This second test requires both the transition and classifier to operate past their training horizons.
+
+\subsection{What is new in the evaluation sample?}
+The earlier \href{https://doi.org/10.5281/zenodo.25852456}{RGB study} used seeds 0--9. Estimated improvements differed between the initial four seeds and the next six. Adding evaluation starts alone could not resolve this uncertainty. We therefore \href{https://github.com/NeezaKatayama/jepa-noise-floor/commit/db5d99502c53ba553ab3872921a5d40c6df5c7da}{recorded the comparison} before fitting ten new pairs of each type (seeds 10--19) or drawing 800 new episodes. Every new episode yielded nine overlapping windows. Of 7,200 windows, 3,821 were positive. We used all runs, with no threshold or model selection on these outcomes. The same collection policy, backbone, training episodes and readout fitting episodes remain in use.
+
+The new starts and new training seeds define the primary sample. Appendix~\ref{app:cohorts} crosses both cohorts of models with both samples of 800 starts. This secondary analysis separates variation in model initialization and optimization from variation across test episodes.
+
+\subsection{Paired uncertainty}
+We report ordinary contact error as a percentage. A reduction is the first error minus the second, in percentage points. For Push-T we independently resample the ten model seeds and the 800 whole episodes, using the same indices for every member of a contrast. Windows from one episode stay together. Percentile intervals use 10,000 draws and cover the central 95\%. A single command-only classifier is held fixed in the seed draws.
+
+These intervals condition on the training and readout data. They omit uncertainty from model design, pretraining and choice of collection policy. The other contrasts, diagnostics and earlier experiments are exploratory, without a correction for multiple comparisons. An interval covering zero does not establish equal performance.

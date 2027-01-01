@@ -1,0 +1,38 @@
+\begingroup
+\setlength{\intextsep}{7pt}
+\setlength{\belowcaptionskip}{2pt}
+\section{Alternative explanations and predictive baselines}
+\subsection{Can more transition training recover the difference?}
+For full-gradient encoders we froze the adapter and continued the original transition for 3,000 updates. A fresh fit used the same frozen targets, windows and optimizer. Each fit received a new readout.
+
+\begin{table}[!htbp]\centering\small
+\caption{Error (\%) using the original input rule throughout each row. Gain is original minus continued in points.}\label{tab:continued}
+\begin{tabular}{lrrrl}\toprule
+Training rule & Original & Continued & Fresh & Gain (95\% interval)\\\midrule
+\input{tables/continued}
+\end{tabular}
+\end{table}
+\input{optfinding}
+\subsection{Direct supervision from the first image and commands}
+Each direct RGB model learns the same adapter architecture from the initial image and eight commands. We label either the 400 fitting episodes or all 2,400 training episodes. JEPA uses the first set of labels plus unlabeled training episodes.
+
+\begin{table}[!htbp]\centering\small
+\caption{Direct error (\%) and direct minus JEPA error in points, using the fresh observed-input column of Table~\ref{tab:matrix}. A negative difference favors the direct model.}\label{tab:direct}
+\begin{tabular}{lrrll}\toprule
+Direct input & Labels & Error & vs.\ P-cut & vs.\ P\\\midrule
+\input{tables/direct}
+\end{tabular}
+\end{table}
+\input{directfinding}
+\subsection{A four-step classifier at eight steps}
+We hold the step-four head and its scaling fixed, changing only the forecast length and the contact label. Both horizons use the same starts and an observed-input replacement.
+
+\begin{table}[!htbp]\centering\small
+\caption{Fixed-classifier errors (\%) and growth in points. The last column refits at step eight.}\label{tab:fixed}
+\begin{tabular}{lrrlr}\toprule
+Encoder & Step 4 & Step 8 & Growth (95\% interval) & Step 8, refitted\\\midrule
+\input{tables/fixed}
+\end{tabular}
+\end{table}
+\input{fixedfinding}
+\endgroup

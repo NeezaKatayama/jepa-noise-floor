@@ -1,0 +1,12 @@
+\section{Scope and limitations}\label{sec:scope}
+\paragraph{Do the forecasts help a controller?}
+In the \href{https://doi.org/10.5281/zenodo.25852456}{earlier Push-T control experiment}, a learned score could favor a collision that moved the block away from the goal. The DINOv2 planners also performed worse than random commands on mean peak coverage. On the same 50 starts, the unrolled model reached 9.03\% with coverage scoring and 9.06\% with pose scoring, compared with 12.14\% for random commands. The paired differences were $-3.11$ points $[-7.31,0.31]$ and $-3.08$ $[-7.38,0.49]$. No learned planner reached the standard threshold of over 95\% coverage. These are descriptive shortfalls with uncertain magnitudes. We did not rerun planning for the new adapters.
+
+\paragraph{Does the forecast contrast generalize to another simulator?}
+The earlier state-based FetchPush study gives a counterexample to a consistent ordering of the point estimates. There were only 119 positive windows out of 3,600, so the outcome was balanced error, the average of the miss and false-alarm rates. The reduction on the actual final state was 2.22 points, larger than the 1.57 points after prediction. Recomputing the paired contrast gives $D=-0.65$ points $[-3.91,2.37]$. The direction is opposite to the earlier Push-T image contrast, with considerable uncertainty. The state inputs, policy and class balance also differ.
+
+\paragraph{What does an endpoint image reveal?}
+A frame after the control is an imperfect record of the event. The final code may omit a transient contact, while earlier commands may contain clues about it. Furthermore, a probe can fail to recover information that the encoder retains. On the earlier binary masks, for example, the gain on real final frames was 1.39 points with a nonlinear readout and 9.30 points with linear least squares. The apparent gain depends on how we ask the question.
+
+\paragraph{Which uncertainty remains?}
+The new seeds vary initialization, minibatches and regularization projections. They share the training episodes and the pretraining checkpoint. The direct classifiers have different objectives and can receive different amounts of explicit supervision. Our conclusions apply to the specified fit budgets and collection policy. Transfer across visual domains, physical robots or new policies is open.

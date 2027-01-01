@@ -1,0 +1,27 @@
+\section{What survives transition replacement?}\label{sec:results}
+
+\input{mainfinding}
+\begin{table}[!htbp]\centering\small
+\caption{Contact error (\%) on new Push-T episodes. Each row fixes the encoder training rule. Columns give each fresh transition and a separate readout on actual final images.}\label{tab:matrix}
+\begin{tabular}{lrrrr}\toprule
+&\multicolumn{3}{c}{Replacement inputs}&\\
+\cmidrule(lr){2-4}
+Encoder training & Observed & Detached predictions & Full predictions & Real image\\\midrule
+\input{tables/matrix}
+\end{tabular}
+\end{table}
+
+
+\begin{table}[!htbp]\centering\small
+\caption{Paired error reductions from feedback in points with 95\% intervals. All forecasts use observed-input replacements. Wins count seeds with positive $\Delta_F$. We compute $D$ before rounding.}\label{tab:main}
+\begin{tabular}{llllr}\toprule
+Gradient & Forecast $\Delta_F$ & Final image $\Delta_I$ & $D=\Delta_F-\Delta_I$ & Wins\\\midrule
+\input{tables/primary}
+\end{tabular}
+\end{table}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.98\linewidth]{figures/paired.pdf}
+\caption{The same ten seeds appear in each panel. When the circle lies to the right of the square, the advantage is greater for forecasts than for real endpoint images.}\label{fig:dots}
+\end{figure}
+
+\input{readfinding}

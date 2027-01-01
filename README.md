@@ -1,10 +1,31 @@
-# Robustness of Contact Prediction in JEPA Latent Space Beyond the Training Horizon
+# Rollout Training and the Robustness of Contact Forecasts in JEPA Latent Space
+
+ロールアウト学習とJEPAの潜在空間における接触予測の頑健性
+
+Yoshito Katayama (2027) · [Read v19](extension/v19/main.pdf) · [Zenodo v19](https://doi.org/10.5281/zenodo.25853454) · [Results](extension/v19/README.md) · [Reproduction guide](extension/v19/GUIDE.md)
+
+## Version 19
+
+**Can a new transition still use what the encoder learned during rollout training?** On Push-T we trained four adapters per seed on frozen DINOv2 features. Each adapter then received three fresh transitions. We used ten new paired seeds and 800 new test episodes. The [primary comparison](extension/v19/protocol.md) blocks gradients through intermediate inputs in both training conditions.
+
+| Test | Observed inputs | Prediction feedback | Error reduction in points, 95% interval |
+| --- | ---: | ---: | ---: |
+| Push-T forecast with a fresh observed-input transition, detached | 31.89% | 29.13% | 2.76 [1.04, 4.57] |
+| Push-T actual endpoint image, detached | 22.25% | 20.01% | 2.24 [0.55, 3.88] |
+| Push-T forecast with a fresh observed-input transition, full gradients | 34.64% | 31.31% | 3.33 [1.78, 5.42] |
+| One-dimensional step twenty with a fresh transition and fixed step-nine head | 6.87% | 4.65% | 2.22 [1.24, 3.25] |
+
+The forecasting advantage survived replacement. With detachment, classification from real endpoint images improved too. Latent errors fell after whitening, while measured local sensitivity rose. The results leave the cause open. An initial-image and command classifier with 21,600 labels achieved 28.18% error. No improvement in standard placement has been established.
+
+The [paired results and diagnostics](extension/v19) include continued training of the original dynamics, direct supervision, a fixed classifier on Push-T, twenty paired one-dimensional fits and the limitations of earlier planning and FetchPush tests.
+
+## Version 18
+
+**Robustness of Contact Prediction in JEPA Latent Space Beyond the Training Horizon**
 
 JEPAワールドモデルの潜在空間における長期接触予測の頑健性
 
 Yoshito Katayama (2026) · [Read v18](extension/v18/main.pdf) · [Zenodo v18](https://doi.org/10.5281/zenodo.25852456) · [Reproduction guide](extension/v18/README.md)
-
-## Version 18
 
 **Which part of the forecasting advantage survives a new transition?** On Push-T, we froze the learned encoder and trained a replacement transition on observed states. We then compared eight-step forecasts with separate classifiers that saw the real final image. The first comparison below uses the same 3,600 evaluation windows in every row. The reported errors use ordinary class frequencies.
 

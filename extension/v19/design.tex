@@ -1,0 +1,46 @@
+\section{Related work}
+Joint-embedding predictive architectures (JEPAs) learn by predicting representations of observations \citep{lecun2022path}. LeJEPA regularizes the distribution of projected features \citep{balestriero2025lejepa}. LeWorldModel learns image-based dynamics with this regularizer \citep{maes2026lewm}. We use a related loss on a trainable adapter above frozen DINOv2 features \citep{oquab2024}. DINO-WM predicts spatial patch features for planning \citep{zhou2025}. Here the learned adapter compresses the grid to a single vector, which we retain when changing the predictor.
+
+\paragraph{Feedback and gradients.}
+The pushforward trick exposes a simulator to its own outputs \citep{brandstetter2022}. \citet{list2024} separate this exposure from the gradient through the unrolled computation. V-JEPA~2-AC combines teacher forcing and a rollout loss \citep{assran2025}. The contribution of our study is the controlled test of what transfers when we discard the trained transition.
+
+\paragraph{Closely related JEPA studies.}
+\citet[Fig.~3 and the rollout ablations]{terver2026} vary predictor architecture, training horizon, gradient truncation and planning optimizer. Moving from teacher forcing to two steps helped planning in simulation, with diminishing or negative returns at greater depths. They also report benefits from truncating gradients at predictor inputs. Our test keeps the target count fixed, preserves the gradient through the first input and compares frozen adapters under matched replacements. Its outcome is a contact decision. Planning success requires an additional choice of objective and controller.
+
+In Social-JEPA, \citet[Sec.~6.4 and Table~18]{platnick2026} retain the moving-average target while removing multistep training. Five-turn test $R^2$ falls from 0.053 to 0.009, even as one-turn $R^2$ rises from 0.128 to 0.146. This is a result about social interaction states. We ask where a horizon-dependent change persists after refitting physical dynamics.
+
+\section{What does transition replacement test?}
+\subsection{Joint training}
+Write $z_k=E_\theta(O_k)$ for the code of observation $O_k$ and $f_\phi(z,a)=z+g_\phi([z,a])$ for a residual transition. The two input policies are
+\begin{equation}
+ u_0=z_0,\qquad p_{k+1}=f_\phi(u_k,a_k),\qquad
+ u_k=\begin{cases} z_k &\text{observed inputs (O)},\\
+                   p_k &\text{prediction feedback (P)}
+      \end{cases}\quad (k>0).
+\end{equation}
+We optimize both components on the same $L$ target frames with $d=16$,
+\begin{equation}\label{eq:objective}
+ {\cal L}=\frac{1}{Ld}\sum_{k=0}^{L-1}\|p_{k+1}-z_{k+1}\|^2+
+ 10\,\mathrm{SIGReg}([z_0,z_L]).
+\end{equation}
+An observed-input model can backpropagate through every observed input. With feedback, later losses can instead reach the first code through earlier predictions. Consequently the usual O versus P comparison changes two things at once.
+\clearpage
+\subsection{Holding the intermediate gradient rule fixed}
+We repeat both policies with $u_k\leftarrow\operatorname{stopgrad}(u_k)$ for $k=1,\ldots,L-1$. We call these O-cut and P-cut. Both keep gradients through $u_0$, all target codes and the regularizer. A detached prediction still depends numerically on the earlier predictions. Each transition also receives a gradient from its own loss. This distinction separates the values supplied at intermediate steps from the extra gradient paths they would otherwise carry.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/design.pdf}
+\caption{The primary comparison holds the intermediate gradient rule fixed during joint training. Each frozen encoder gets a newly initialized transition. Both tests use the same labels and examples.}\label{fig:design}\end{figure}
+\subsection{Three replacement transitions and two readouts}
+We discard each original transition and keep its encoder fixed. We train three replacements per encoder, using observed inputs, detached predictions or predictions with temporal gradients. The observed version has no path through earlier predictions. With frozen codes its gradients are unchanged by detaching the input. This gives twelve combinations per seed.
+
+Let $e_F(a,m)$ denote the error of a classifier on a free forecast from an encoder trained under rule $a$ with replacement $m$. It sees the initial frame and proposed commands. Let $e_I(a)$ denote the error of a separately fitted classifier on the true final code. This diagnostic sees only the final image. For each matched pair $(a,b)$ define
+\begin{align}
+ \Delta_F(m)&=e_F(a,m)-e_F(b,m), &
+ \Delta_I&=e_I(a)-e_I(b),\notag\\
+ D(m)&=\Delta_F(m)-\Delta_I.&&\label{eq:difference}
+\end{align}
+Positive reductions favor prediction feedback. Our primary comparison uses $(a,b)=(\text{O-cut},\text{P-cut})$ and an observed-input replacement. We compute $D$ on paired outcomes. A large $D$ indicates a greater advantage when forecasting than when classifying the observed endpoint. It does not identify a unique latent coordinate system.
+
+\paragraph{Interpretation.}
+Given a fixed visual backbone, the only learned parameters carried from joint training into the replacement experiment belong to the adapter. The new transitions see different encoded targets. Their fit can therefore depend on scaling, conditioning or the information that these targets retain. Different readout inputs also give different classification problems.

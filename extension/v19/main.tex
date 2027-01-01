@@ -1,0 +1,47 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,graphicx,booktabs,microtype,xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
+
+\hypersetup{pdftitle={Rollout Training and the Robustness of Contact Forecasts in JEPA Latent Space},pdfauthor={Yoshito Katayama}}
+\title{\bfseries Rollout Training and the Robustness\\of Contact Forecasts in JEPA Latent Space}
+\author{Yoshito Katayama\\[2pt] {\small Undergraduate Student, Keio University, Tokyo, Japan}\\ {\small \href{mailto:yoshito0505@keio.jp}{yoshito0505@keio.jp} $\cdot$ ORCID \href{https://orcid.org/0009-0005-5842-2438}{0009-0005-5842-2438}}}
+\setlength{\belowcaptionskip}{5pt}
+\date{}
+\raggedbottom
+\setlength{\intextsep}{10pt}
+\setlength{\textfloatsep}{12pt}
+\setlength{\abovecaptionskip}{6pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{document}\maketitle
+\input{abstract}
+\section{Introduction}
+A pusher can hit a block, lose contact and leave it farther from the goal. Predicting the hit from an initial image and a command sequence is different from recognizing contact in a later image. Both differ from selecting an action that moves the block toward a goal.
+
+Training a world model on its own predictions can make a long rollout more accurate. Two explanations are possible. The transition may learn to recover from its own errors. The encoder may also change in a way that a different transition can use. An end-to-end test cannot separate them.
+
+We study a joint-embedding predictive architecture (JEPA) with a frozen visual backbone and a trainable image adapter. After joint training we discard the transition, freeze the adapter and fit new dynamics from scratch. This intervention tests whether the training advantage survives in the representation. We also vary the gradient through intermediate inputs during joint training, because replacing an observation by a prediction changes both the input and the path of the gradient.
+
+\paragraph{Contributions.}
+We cross four encoder training conditions with three replacement rules. We compare the resulting contact decisions with those from actual final images and relate them to latent forecast errors and local sensitivity. We then repeat transition replacement in one-dimensional pushing, where the same classifier can be followed over a longer horizon.
+
+\paragraph{Scope.}
+Robustness here means retaining a forecasting advantage after changing the transition or extending the rollout. We evaluate both interventions explicitly. The tests do not establish performance on a physical robot.
+\clearpage
+\input{design}
+\clearpage
+\input{protocol}
+\clearpage
+\input{transfer}
+\clearpage
+\input{baselines}
+\clearpage
+\input{geometry}
+\clearpage
+\input{long}
+\clearpage
+\input{scope}
+\input{discussion}
+\input{end}
