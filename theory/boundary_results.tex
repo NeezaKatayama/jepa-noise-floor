@@ -1,0 +1,17 @@
+\subsection{Sensitivity to the upper end of the weight grid}
+Both methods selected the largest weight in the initial search. We therefore extended the validation grid to $\{0.1,1,10,30,100\}$, training 20 additional models with 560 episodes, 3,000 updates and the same five seed indices. This exploratory extension reused the original validation set. We selected each weight by mean validation error at $\tau=0.5$ before scoring the three largest weights on 200 fresh episodes (3,200 intervals). We did not revise the selections after testing.
+
+\begin{table}[htbp]\centering\small
+\caption{Push-T contact error at $\tau=0.5$ across five seeds. Bold entries indicate weights selected on validation data. Table~\ref{tab:budget} uses a different test set.}
+\label{tab:boundary}
+\begin{tabular}{lrrrrrr}
+\hline
+&\multicolumn{3}{c}{Validation error (\%)} &\multicolumn{3}{c}{Fresh test error (\%)}\\
+Weight & 10 & 30 & 100 & 10 & 30 & 100\\
+\hline
+SIGReg & 43.28 & \textbf{41.75} & 42.31 & 43.33 & 42.37 & 42.12\\
+VICReg & \textbf{46.35} & 46.83 & 46.50 & 46.14 & 46.08 & 46.61\\
+\hline
+\end{tabular}
+\end{table}
+Both validation minima in Table~\ref{tab:boundary} were interior to the expanded grid. On the fresh test episodes, increasing the SIGReg weight from 10 to 30 changed error by $-0.96$ percentage points (paired 95\% bootstrap interval $[-4.04,2.32]$). For weight 100 versus 10 the change was $-1.21$ points ($[-3.46,1.13]$). For VICReg, the changes relative to 10 were $-0.06$ points at 30 ($[-1.83,1.69]$) and $+0.47$ at 100 ($[-1.58,2.48]$). We resampled seed and episode indices independently with replacement in 20,000 paired draws. These exploratory intervals condition on the selected settings and are unadjusted for multiple comparisons. All four intervals include zero. The grid does not establish an optimal weight.

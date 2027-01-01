@@ -4,6 +4,12 @@
 
 Yoshito Katayama (2027) · [Read v19](extension/v19/main.pdf) · [Zenodo v19](https://doi.org/10.5281/zenodo.25853454) · [Results](extension/v19/README.md) · [Reproduction guide](extension/v19/GUIDE.md)
 
+## Companion theory paper
+
+[Noise Stability of Discrete Modes in Gaussian-Regularized JEPA World Models](theory/main.pdf) · [Standalone DOI](https://doi.org/10.5281/zenodo.25855244) · [Source and reproduction files](theory/)
+
+The theory paper derives a bound on decoding error under independent Gaussian noise. The empirical paper above tests how rollout training affects contact forecasts after replacing the transition. Cite the [standalone theory edition](https://doi.org/10.5281/zenodo.25855244) for the bound and [v19](https://doi.org/10.5281/zenodo.25853454) for the transition experiments. The [original v5](https://doi.org/10.5281/zenodo.25831176) remains in the version history.
+
 ## Version 19
 
 **Can a new transition still use what the encoder learned during rollout training?** On Push-T we trained four adapters per seed on frozen DINOv2 features. Each adapter then received three fresh transitions. We used ten new paired seeds and 800 new test episodes. The [primary comparison](extension/v19/protocol.md) blocks gradients through intermediate inputs in both training conditions.

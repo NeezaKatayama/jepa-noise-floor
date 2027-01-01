@@ -1,0 +1,24 @@
+\subsection{Additional seeds and residual controls}\label{sec:extension}
+We selected contrasts after inspecting the original study and fixed them before training seeds 5--19. Table~\ref{tab:extension} separates the combined estimates from a sensitivity analysis restricted to these 15 seeds. We held all original training settings fixed. In World~A we used SIGReg weight 100 and compared $d=16$ with $d=4$ at $\tau=0.5$. We also compared removal of the class-mean direction with removal of a random direction (eight controls averaged within seed). The World~B interaction subtracts the masked change in error from the unmasked change when increasing the weight from 1 to 10 at $d=16$ and $\tau=0.5$. World~C repeats all five training arms at $d=16$ and weight 1. The training trajectories and long-run evaluation initial conditions remain fixed across seeds. The additional seeds quantify training variation conditional on these choices.
+
+\input{estimates}
+
+Across 20 seeds, mean World~A error fell from 0.1085 to 0.0203 as dimension increased. Removal of the class-mean direction increased error by just 0.0021 relative to random removal. In World~B the weight increase changed error from 0.0554 to 0.0076 with touch and from 0.0983 to 0.1012 without it. In World~C, moving from observed inputs with a gradient cut to predicted inputs with the cut and then restoring temporal gradients gave mean $D_{\mathrm{stsp}}$ values of 4.403, 0.370 and 0.035. Corresponding $D_H$ values were 0.720, 0.092 and 0.033. All eight contrasts retained their direction and adjusted $p<0.01$ in the added seeds. These tests do not account for the initial choice of experiments after the original sweep.
+
+\paragraph{Matching prediction error energy.}
+For World~B with touch, $d=16$ and SIGReg weight 10, we measured the residual $r=\hat z_9-z_9$ on 12,000 fresh trajectories per seed. We split these equally into calibration, probe training and test sets. Every probe predicts contact at step nine from the same trajectories using the same architecture, initialization and minibatch sequence. We refit the probe for each input distribution. This measures decodability under each condition, not the transfer of a fixed decoder.
+
+We compared actual predictions with $z_9$ plus an independent isotropic Gaussian perturbation of per-coordinate variance $\E_{\rm cal}\|r\|^2/d$. Further controls used a Gaussian with the calibration residual mean and covariance, independent draws of whole calibration residuals, or isotropic Gaussian noise whose variance depends on the final simulated gap. The latter uses four bins (contact, then positive gaps split at 0.05 and 0.2). It has access to privileged state information and may itself signal contact. Calibration matches energy in expectation, up to covariance estimation and variation in bin frequencies. No perturbation is fitted on test trajectories.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{figures/residuals.pdf}
+\caption{World B, nine steps. Thin lines represent individual seeds and dark lines their mean. Left: clean target, isotropic, covariance-matched, gap-dependent, resampled and actual prediction inputs. Right: actual residual RMS within each final gap bin. The first positive bin excludes contact.}
+\label{fig:residual}
+\end{figure}
+\input{diagnostics}
+
+\subsection{World D: a simulated RGB contact probe}
+We used \href{https://pypi.org/project/gym-pusht/0.1.8/}{gym-pusht 0.1.8} to collect 240 Push-T episodes of up to 16 control intervals. Every four intervals the policy chose a target near the block with probability 0.7 and a random workspace target otherwise. Only this collection policy used the block pose. A convolutional encoder observed $96\times96$ RGB frames without a touch channel. The label records a pusher--block collision during the preceding interval, excluding wall collisions. This differs from instantaneous contact in World~B.
+
+Three convolutional layers (12, 24 and 32 channels, strides 4, 2 and 2) and a linear map produced 32 features. A residual predictor received the encoded frame and two target coordinates. We trained for 600 AdamW updates with batch size 64 and learning rate $10^{-3}$ using the one-step squared loss and either SIGReg or VICReg at weight 1. We used disjoint sets of 140, 50 and 50 episodes for representation training, probe fitting and testing. Five paired initializations shared these episodes. We refit probes on clean features and at $\tau=0.5$.
+\input{pixels}

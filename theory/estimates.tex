@@ -1,0 +1,20 @@
+\begin{table}[htbp]\centering\small
+\caption{Paired changes. Intervals are unadjusted percentile intervals for mean changes from 100,000 paired seed resamples. Exact two-sided sign tests omit ties and use Holm correction across eight contrasts within each column of adjusted $p$ values. The subset analysis is nested, not independent.}
+\label{tab:extension}
+\begin{tabular}{lrrrrr}
+\toprule
+&\multicolumn{3}{c}{All 20 seeds}&\multicolumn{2}{c}{15 added seeds}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+Contrast & Mean & 95\% interval & Adj. $p$ & Mean & Adj. $p$\\
+\midrule
+A dimension & -0.0883 & [-0.0901, -0.0863] & $<0.001$ & -0.0875 & $<0.001$\\
+A removal & 0.0021 & [0.0013, 0.0030] & $<0.001$ & 0.0021 & 0.002\\
+B interaction & -0.0507 & [-0.0541, -0.0472] & $<0.001$ & -0.0503 & $<0.001$\\
+B rollout & 0.0248 & [0.0230, 0.0267] & $<0.001$ & 0.0249 & $<0.001$\\
+C feedback $D_{\mathrm{stsp}}$ & -4.0330 & [-4.1839, -3.8731] & $<0.001$ & -3.9623 & $<0.001$\\
+C feedback $D_H$ & -0.6278 & [-0.6639, -0.5812] & $<0.001$ & -0.6180 & $<0.001$\\
+C gradient $D_{\mathrm{stsp}}$ & -0.3352 & [-0.3748, -0.2981] & $<0.001$ & -0.3354 & $<0.001$\\
+C gradient $D_H$ & -0.0588 & [-0.0735, -0.0427] & $<0.001$ & -0.0593 & 0.002\\
+\bottomrule\end{tabular}
+\end{table}
+World~B rollout subtracts isotropic error from actual prediction error. In World~C feedback compares predicted with observed inputs at a fixed gradient cut. Gradient compares full backpropagation with the cut under predicted inputs. The sign tests concern direction, while the intervals describe magnitude.

@@ -1,0 +1,30 @@
+\begin{table}[htbp]
+\centering\small
+\caption{Push-T test performance on 3,200 intervals. Errors are percentages (mean $\pm$ sample SD across five seeds). BA is mean balanced accuracy in percent at $\tau=0.5$. The last row of each block uses the validation-selected weight.}
+\label{tab:budget}
+\begin{tabular}{lrrrrrr}
+\toprule
+Method & Episodes & Updates & $\lambda$ & Clean error & Noisy error & BA \\
+\midrule
+SIGReg & 140 & 600 & 1 & $29.01\pm2.10$ & $45.23\pm2.29$ & 54.57 \\
+ & 140 & 3000 & 1 & $39.75\pm1.45$ & $46.73\pm1.03$ & 53.16 \\
+ & 560 & 600 & 1 & $27.48\pm1.72$ & $44.65\pm0.97$ & 55.14 \\
+ & 560 & 3000 & 1 & $40.46\pm3.55$ & $47.02\pm0.70$ & 52.86 \\
+ & 560 & 3000 & 10 & $33.75\pm4.58$ & $43.94\pm1.09$ & 56.04 \\
+\midrule
+VICReg & 140 & 600 & 1 & $46.09\pm0.47$ & $47.16\pm0.94$ & 52.90 \\
+ & 140 & 3000 & 1 & $47.11\pm0.96$ & $46.59\pm0.90$ & 53.55 \\
+ & 560 & 600 & 1 & $45.88\pm0.68$ & $47.01\pm0.44$ & 52.95 \\
+ & 560 & 3000 & 1 & $44.42\pm0.99$ & $46.21\pm0.83$ & 53.84 \\
+ & 560 & 3000 & 10 & $47.55\pm0.69$ & $46.73\pm0.89$ & 53.51 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At weights 0.1, 1 and 10, mean noisy validation errors were 48.86, 46.86 and 43.28\% for SIGReg and 47.91, 46.69 and 46.35\% for VICReg (1,600 validation intervals). Both selections therefore lie at the upper end of the grid. On the test episodes, always predicting non-contact gave 47.59\% error and 50\% balanced accuracy.
+
+For uncertainty estimates we independently resampled the five seed indices and the 200 test episode indices with replacement, preserving pairings across conditions and all intervals within each episode. We report exploratory 95\% percentile intervals from 20,000 draws, conditional on the training and probe data and the selected weights. These intervals exclude uncertainty from repeating model selection and are unadjusted for multiple comparisons.
+
+At 560 episodes and weight 1, increasing the number of updates raised noisy SIGReg error by 2.37 percentage points (interval $[0.57,4.18]$). At 3,000 updates, changing its weight from 1 to 10 lowered error by 3.08 points ($[-4.76,-1.40]$). For VICReg the corresponding changes were $-0.81$ and $+0.52$ points, with both intervals spanning zero. The two interventions can therefore have different effects even at the same training size.
+
+Relative to the constant prediction, the selected models changed noisy error by $-3.66$ points for SIGReg ($[-7.59,0.19]$) and $-0.87$ for VICReg ($[-5.34,3.49]$). Relative to the short 140-episode reference, the corresponding changes were $-1.29$ ($[-3.95,2.05]$) and $-0.44$ ($[-2.19,1.28]$). Neither comparison establishes a reliable gain. Longer training alone did not consistently improve the representation for this probe. The experiment leaves open what a different architecture, learning-rate schedule or broader weight search would achieve.

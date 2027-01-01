@@ -1,0 +1,385 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,graphicx,booktabs,microtype,xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
+\newtheorem{theorem}{Theorem}\newtheorem{proposition}[theorem]{Proposition}\newtheorem{corollary}[theorem]{Corollary}\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}\newcommand{\E}{\mathbb{E}}\newcommand{\Prob}{\mathbb{P}}\newcommand{\TV}{\mathrm{TV}}\newcommand{\err}{\operatorname{err}}
+
+\title{\bfseries Noise Stability of Discrete Modes in\\ Gaussian-Regularized JEPA World Models}
+\author{Yoshito Katayama\\[2pt] {\small Undergraduate Student, Keio University, Tokyo, Japan}\\ {\small Correspondence: \href{mailto:yoshito0505@keio.jp}{yoshito0505@keio.jp}; ORCID: \href{https://orcid.org/0009-0005-5842-2438}{0009-0005-5842-2438}}}
+\date{}
+\begin{document}\maketitle
+\begin{abstract}
+How reliably can a world model distinguish contact from non-contact when its latent representation is perturbed? For a standard Gaussian latent observed through independent isotropic Gaussian noise of scale $\tau$, we apply Borell's noise-stability theorem to obtain a dimension-independent lower bound on binary decoding error. Half-spaces attain the bound, which equals $\arctan(\tau)/\pi$ for balanced modes. We compare this benchmark with noisy probes of 180 joint-embedding predictive architecture (JEPA) models in three synthetic environments. In a four-dimensional system at $\tau=0.5$, the strongest Gaussian regularization tested yields mean errors of $0.110$ with four latent dimensions and $0.020$ with sixteen, below the standard Gaussian benchmark of $0.148$. In a paired pushing experiment at sixteen dimensions, raising the regularization weight from 1 to 10 reduces mean contact error with a touch channel. We observe no corresponding improvement when that channel is masked during both training and evaluation. On Lorenz-63, accurate lobe decoding coexists with poor long-run dynamics. Ten-step training improves reconstruction of the state distribution and power spectrum. At one setting, feeding predictions back into training improved both metrics even with temporal gradients blocked. Restoring these gradients improved both further. Across 20 seeds, nine-step contact error in one pushing configuration averaged 3.03\%, versus 0.545\% under independent Gaussian noise calibrated to the residual energy. In simulated Push-T, extending training from 600 to 3,000 updates did not consistently improve noisy contact decoding. Expanding the regularization grid moved both validation minima away from the upper boundary. On fresh episodes, changes relative to weight 10 remained uncertain. These results separate noise sensitivity under an exact distributional assumption from the behaviour of learned representations and their free-running predictions.
+\end{abstract}
+\noindent\textbf{Keywords:} joint-embedding predictive architecture; world models; self-supervised learning; Gaussian regularization; noise stability; dynamical systems reconstruction; multistability; contact-rich manipulation
+
+\section{Introduction}
+A robot about to push a block needs to distinguish two nearby states. Before contact, a small motion can close the gap. After contact, the same motion can move the block. A predictive model may encode which state it sees perfectly while losing that distinction under a small perturbation. How does a constraint on the distribution of the representation affect this distinction?
+
+A joint-embedding predictive architecture (JEPA) predicts the representation of a future observation rather than the observation itself \citep{lecun2022path}. The objective has a trivial solution, a constant encoder, so training must discourage collapse. LeJEPA does so with sketched isotropic Gaussian regularization (SIGReg), which compares random one-dimensional projections of the latents with a standard normal law \citep{balestriero2025lejepa}. LeWorldModel applies the same idea to action-conditioned world models trained from pixels \citep{maes2026lewm}.
+
+There is a good theoretical reason for a Gaussian target. When the world's own latent variables are Gaussian and evolve under stationary additive-noise transitions, alignment plus Gaussian regularization recovers them up to a linear map, and the Gaussian is the only latent law in that class with this guarantee \citep{klindt2026when}. This guarantee leaves open how reliably a binary mode can be read from a perturbed representation.
+
+We separate three questions. Can a decoder recover the mode from a clean observation? How much does independent, controlled noise impair recovery? Does a freely running model visit each mode with realistic frequency? The third question connects JEPA to dynamical systems reconstruction (DSR), which evaluates a surrogate by its long-run statistics \citep{durstewitz2026position}. We use the lobes of Lorenz-63 to test whether good decoding implies realistic switching within a single attractor.
+
+Our mathematical question concerns the second diagnostic. An encoder can assign the two modes to complementary half-spaces under a standard Gaussian law. This preserves the label exactly at zero noise, yet leaves probability mass arbitrarily close to the boundary. We quantify the least possible risk under a specified observation channel.
+
+Our contributions are as follows.
+\begin{enumerate}\setlength\itemsep{1pt}
+\item We prove a lower bound on mode error that holds for every encoder, every decoder and every latent dimension (Theorem~\ref{thm:floor}). It follows from Borell's theorem \citep{borell1985geometric}. Our contribution is to relate this classical inequality to noisy decoding in JEPA world models.
+\item We give a robust version that works as a population lower bound on distance from the standard Gaussian (Proposition~\ref{prop:robust}).
+\item We bound switching rates for stationary linear Gaussian dynamics with symmetric positive semidefinite transitions (Proposition~\ref{prop:switch}).
+\item We compare noisy probes across latent dimensions, examine where mode information lies in the learned space, and test whether a contact cue explains a gain in decoding accuracy.
+\item We evaluate JEPAs with DSR measures on a chaotic system and find that a low one-step error can coexist with a lost attractor (Section~\ref{sec:lorenz}).
+\end{enumerate}
+In the paired pushing experiment ($d=16$, SIGReg weights 1 and 10), the gain appeared with touch available. Masking touch throughout training and evaluation removed the observed gain. The comparison leaves the effect of stronger regularization on visual contact recognition open.
+
+\section{Related Work}
+\paragraph{Questioning the Gaussian target.} \citet{das2026lejepa} argue that SIGReg accepts batches confined to a subspace and that self-supervised features should not be isotropic Gaussian. Sub-JEPA applies the Gaussian constraint in subspaces because control tasks lie on low-dimensional manifolds \citep{zhao2026subjepa}. \citet{tang2026beyond} report that a closer Gaussian match did not consistently predict better robot control. ContactWorld reports that variance--covariance regularization outperformed SIGReg in a contact-rich vision--tactile insertion task \citep{zhang2026contactworld}. These studies are mainly empirical. We add a bound that says what an exact match would imply for a discrete mode.
+\paragraph{Class-conditional targets.} JEPAMatch centres latents on class means before applying SIGReg in semi-supervised image classification \citep{aghababaei2026jepamatch}. We use a similar mode-wise regularizer as a comparison and claim no novelty for it.
+\paragraph{Alternatives.} VICReg constrains only variances and covariances and leaves the shape of the distribution free \citep{bardes2022vicreg}.
+\paragraph{Dynamical systems reconstruction.} DSR models are judged by invariant statistics, such as the divergence $D_{\mathrm{stsp}}$ between state-space distributions and the Hellinger distance $D_H$ between power spectra, and are trained with methods such as sparse and generalized teacher forcing that keep long roll-outs informative \citep{durstewitz2026position,hess2023generalized}. \citet{goring2024ood} show that multistability induces distribution shifts, and that black-box models without suitable priors generally fail to generalize to unobserved basins. On the JEPA side, \citet{ruiz2025koopman} relate the JEPA objective to the Koopman operator and argue that an ideal JEPA encodes indicator functions of dynamical regimes. We ask the complementary question of how safely a regime can be encoded when the latent law is prescribed.
+\paragraph{Noise stability.} Borell showed that half-spaces are the most noise-stable sets in Gaussian space \citep{borell1985geometric}; \citet{mossel2015robust} give a semigroup proof and a robust version. In our literature search we found no earlier use of this result for JEPA latents, but the search was not exhaustive.
+
+\section{Theory}
+\subsection{Setting}
+Let $c\in\{0,1\}$ be a mode with $\Prob(c=1)=p$, and let $h\in\R^d$ be the latent produced by an encoder, which may be random. Write $f(h)=\Prob(c=1\mid h)$. The observation channel returns $\hat h=h+\tau\xi$, where $\xi\sim\mathcal N(0,I_d)$ is independent of $(h,c)$ and $\tau>0$. A decoder is a measurable map $g:\R^d\to[0,1]$, read as the probability of declaring $c=1$. Its error is
+\begin{equation}\label{eq:err}
+\operatorname{err}(f,g)=\mathbb{E}\left[f(h)\{1-g(\hat h)\}+\{1-f(h)\}g(\hat h)\right].
+\end{equation}
+Let $\Phi$ and $\varphi$ be the standard normal distribution function and density.
+
+For $X,\xi_1\sim\mathcal N(0,1)$ independent, let $e_\tau(p)$ be the smallest error in deciding whether $X\le\Phi^{-1}(p)$ from $X+\tau\xi_1$.
+
+\subsection{The floor}
+\begin{theorem}[Noise floor]\label{thm:floor}
+If $h\sim\mathcal N(0,I_d)$, then $\err(f,g)\ge e_\tau(p)$ for every $d\ge1$, every encoder and every decoder $g$. Equality holds when mode~1 is a half-space of Gaussian measure $p$ and $g$ is its Bayes decoder. For $p=\tfrac12$,
+\begin{equation}\label{eq:arctan}e_\tau(\tfrac12)=\frac{\arctan\tau}{\pi}.\end{equation}
+\end{theorem}
+\begin{proof}
+Set $\rho=(1+\tau^2)^{-1/2}$ and $Y=\rho\hat h$. Then $h$ and $Y$ are standard Gaussian vectors with correlation $\rho$ in each coordinate. Let $\tilde g(y)=g(y/\rho)$ and $q=\E\,\tilde g(Y)$. Expanding \eqref{eq:err} gives $\err(f,g)=p+q-2\,\E[f(h)\tilde g(Y)]$. Borell's theorem for $[0,1]$-valued functions \citep{borell1985geometric,mossel2015robust} states that
+\[\E[f(h)\tilde g(Y)]\le\Prob\big(X_1\le\Phi^{-1}(p),\,Y_1\le\Phi^{-1}(q)\big),\]
+where $(X_1,Y_1)$ is a standard bivariate normal pair with correlation $\rho$. Hence $\err(f,g)$ is at least the error of the decoder $\{Y_1\le\Phi^{-1}(q)\}$ for the mode $\{X_1\le\Phi^{-1}(p)\}$, which is at least $e_\tau(p)$ by definition.
+
+If mode~1 is a half-space, only the coordinate normal to its boundary carries information about $c$, so its Bayes error is $e_\tau(p)$. For $p=\tfrac12$ the Bayes decoder thresholds $Y_1$ at zero by symmetry, and the error is $\Prob(X_1Y_1<0)=\arccos(\rho)/\pi=\arctan(\tau)/\pi$.
+\end{proof}
+For fixed $0<p<1$, put $t=\Phi^{-1}(p)$. Conditional on $W=X+\tau\xi_1$, the mean of $X$ is $W/(1+\tau^2)$ and its conditional law is Gaussian. The Bayes threshold for $W$ is therefore $(1+\tau^2)t$. Conditioning instead on $\xi_1$, the error is $\E|\Phi(t+\tau^2t-\tau\xi_1)-\Phi(t)|$. The bounded normal density and integrability of $|\xi_1|$ give, by dominated convergence,
+\begin{equation}\label{eq:small}e_\tau(p)=\sqrt{2/\pi}\;\varphi\big(\Phi^{-1}(p)\big)\,\tau+o(\tau).\end{equation}
+The factor $\varphi(\Phi^{-1}(p))$ is the Gaussian isoperimetric profile. The floor is thus an isoperimetric statement: modes that together fill Gaussian space must share a boundary of at least this size. More latent dimensions cannot help.
+
+\begin{corollary}[Correlated noise and decisions]\label{cor:noise}
+Assume $h\sim\mathcal N(0,I_d)$. (i) If $\hat h=h+\eta$ with $\eta\sim\mathcal N(0,\Sigma)$ independent of $(h,c)$ and $\Sigma\succeq\tau^2I$, then the error is at least $e_\tau(p)$. (ii) Under either noise model, if a planner chooses between two actions from $\hat h$, and choosing the wrong one for the current mode costs at least $\Delta$ more than the right one, its expected regret is at least $\Delta\,e_\tau(p)$.
+\end{corollary}
+\begin{proof}
+(i) Write $\eta=\tau\xi+\eta'$ with $\eta'\sim\mathcal N(0,\Sigma-\tau^2I)$ independent. A decoder for $h+\eta$ is a randomized decoder for $h+\tau\xi$, as allowed in Eq.~\eqref{eq:err}. (ii) The planner's choice is a decoder, and it pays at least $\Delta$ on each error.
+\end{proof}
+\paragraph{Sharpness for a fixed covariance.}
+Taking $\tau=\sqrt{\lambda_{\min}(\Sigma)}$ gives the best uniform bound in Corollary~\ref{cor:noise}(i). Indeed, choose a unit eigenvector $u$ for the smallest eigenvalue and a mode $\mathbf{1}\{u^\top h\leq\Phi^{-1}(p)\}$. Thresholding $u^\top\hat h$ at the scalar Bayes threshold attains this error. In particular, a singular covariance can have positive trace and zero optimal error. Matching mean squared noise energy alone therefore cannot determine a universal positive floor, even under independence and Gaussianity.
+
+Part (i) also shows the way out: a predictor that is nearly exact along the one direction encoding contact has $\lambda_{\min}(\Sigma)\approx0$, and the bound becomes empty.
+
+\subsection{What a non-Gaussian latent could do}
+\begin{proposition}[Separation]\label{prop:sep}
+Let $p=\tfrac12$ and let one latent coordinate be $\pm m$ plus $\mathcal N(0,1-m^2)$ noise, with the sign given by the mode, so that the coordinate has unit variance. For $0\le m\le 1$, the Bayes error using this coordinate alone is $\Phi\big(-m/\sqrt{1-m^2+\tau^2}\big)$. As $m\to1$ this tends to $\Phi(-1/\tau)\le\tfrac12e^{-1/(2\tau^2)}$.
+\end{proposition}
+\begin{proof}
+Given the mode, the noisy coordinate is $\mathcal N(\pm m,1-m^2+\tau^2)$. The Bayes rule for two equally likely Gaussians with equal variance is the midpoint threshold.
+\end{proof}
+At fixed second moments, the Gaussian shape therefore costs an error linear in $\tau$ where an exponentially small one is possible (Figure~\ref{fig:theory}a). Second-order regularizers such as VICReg allow such shapes but do not enforce them.
+
+\begin{remark}[Valley contraction in one dimension]
+For $z$ with density $F'$, the increasing map to a standard normal is $h=\Phi^{-1}(F(z))$, with slope $F'(z)/\varphi(h(z))$. For an equal mixture of $\mathcal N(\pm\mu,\sigma^2)$ the slope at the midpoint is $\sigma^{-1}e^{-\mu^2/2\sigma^2}$: distances in the valley shrink exponentially in the separation. The map stays invertible, so nothing is lost at $\tau=0$. The damage appears only with noise.
+\end{remark}
+
+\subsection{Multistable dynamics}\label{sec:multi}
+If the state space splits into two basins or regimes, the mode is the regime label. Theorem~\ref{thm:floor} then bounds the probability that latent noise places a state in the wrong regime. In DSR terms, this is a floor on spurious noise-induced transitions of the surrogate. Within linear Gaussian latent dynamics, the argument also limits how long regimes can last.
+\begin{proposition}[Regime switching]\label{prop:switch}
+Let $h_{t+1}=Rh_t+(I-R^2)^{1/2}\xi_t$ be stationary with $h_t\sim\mathcal N(0,I_d)$, where $R$ is symmetric with eigenvalues in $[0,\rho]$, $0\le\rho<1$, and the $\xi_t$ are independent standard Gaussian innovations independent of the past and current state. For any regime $A\subset\R^d$ of measure $p$, the probability of a regime change in one step is at least that of a half-space of measure $p$ under correlation $\rho$. For $p=\tfrac12$ it is at least $\arccos(\rho)/\pi$, so the mean sojourn time in a regime is at most $\pi/\arccos\rho$ steps.
+\end{proposition}
+\begin{proof}
+For $\rho=0$ the states are independent, giving switching probability $2p(1-p)$ for every set. For $\rho>0$, let $\gamma=\mathcal N(0,I_d)$. Let $(T_Qf)(x)=\E f(Qx+(I-Q^2)^{1/2}\xi)$ for symmetric $Q$ with $0\preceq Q\prec I$. These operators are self-adjoint contractions on $L^2(\gamma)$, and $T_QT_{Q'}=T_{QQ'}$ when $Q,Q'$ commute. With $f=1_A$, stationarity gives
+\begin{align*}
+\Prob(h_t\in A,h_{t+1}\in A)
+ &=\langle f,T_Rf\rangle=\|T_{R^{1/2}}f\|^2\\
+ &=\|T_{(R/\rho)^{1/2}}T_{\rho^{1/2}I}f\|^2
+ \le\|T_{\rho^{1/2}I}f\|^2=\langle f,T_{\rho I}f\rangle .
+\end{align*}
+and Borell's theorem bounds the last term by its value for a half-space. The operator $T_{(R/\rho)^{1/2}}$ is a contraction also when $R$ has the eigenvalue $\rho$, by continuity. The switching probability is $2(p-\Prob(h_t\in A,h_{t+1}\in A))$, which gives the first claim and, for $p=\tfrac12$, the lower bound $\arccos(\rho)/\pi$. The process is ergodic, so the number of sojourns per step equals the switching probability $s$ and the mean sojourn is $1/s$.
+\end{proof}
+For balanced regimes, long sojourns therefore force a latent direction that is almost frozen: a mean sojourn of $L$ steps needs $\rho\ge\cos(\pi/L)$, or $1-\rho\lesssim\pi^2/(2L^2)$. For $\rho=0.95$ no regime of probability one half can last more than $9.9$ steps on average, whatever $d$ is. The nonlinear predictors in World~C fall outside these assumptions.
+
+\subsection{Approximately Gaussian latents}
+\begin{proposition}[Robust floor and certificate]\label{prop:robust}
+Under the independent noise channel of Eq.~\eqref{eq:err}, let $h$ have law $P$ with $\TV(P,\mathcal N(0,I_d))\le\delta$. Then $\err(f,g)\ge e_\tau(p)-2\delta$ for every $g$. Equivalently, for any decoder and any $\tau>0$,
+\begin{equation}\label{eq:cert}\TV\big(P,\mathcal N(0,I_d)\big)\ \ge\ \tfrac12\big(e_\tau(p)-\err(f,g)\big).\end{equation}
+\end{proposition}
+\begin{proof}
+Extend $f$ measurably to all of $\R^d$ with values in $[0,1]$. Let $\gamma=\mathcal N(0,I_d)$ and $\ell(h)=\E_\xi[f(h)(1-g(h+\tau\xi))+(1-f(h))g(h+\tau\xi)]\in[0,1]$. Then $\int\ell\,dP\ge\int\ell\,d\gamma-\delta\ge e_\tau(p')-\delta$ with $p'=\int f\,d\gamma$, and $|p-p'|\le\delta$. It remains to show that $e_\tau$ is $1$-Lipschitz. Given $p<p'$, take the optimal half-line and decoder for either value and move the half-line's endpoint to the other. This changes the mode on a set of measure $p'-p$, so the error of the unchanged decoder changes by at most $p'-p$.
+\end{proof}
+An error below the floor at the population level excludes the specific law $\mathcal N(0,I_d)$, by Eq.~\eqref{eq:cert}. It does not exclude an anisotropic Gaussian. For example, if the mode is the sign of a Gaussian coordinate with standard deviation $s>1$, thresholding that noisy coordinate gives error $\arctan(\tau/s)/\pi$. Conversely, a poor decoder can exceed the floor even under an exact standard Gaussian law.
+
+A latent law supported on a lower-dimensional smooth manifold has TV distance one from the standard Gaussian. Observation noise can invalidate that support assumption. SIGReg samples one-dimensional projections, which may look nearly Gaussian even when the joint law differs substantially from the target \citep{diaconis1984asymptotics}. Appendix~\ref{app:projection} quantifies this effect in a controlled example.
+
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{figures/fig1.pdf}
+\caption{Theory and numerical check. (a) The error floor for exactly Gaussian latents falls linearly with the noise, whereas two-mode latents of the same variance fall much faster until limited by their own width. (b) Monte Carlo Bayes error of five balanced partitions of $\mathbb R^{32}$. The half-space lies on the floor and all others lie above it.}\label{fig:theory}\end{figure}
+
+\section{Materials and Methods}
+\subsection{Numerical check of the floor}
+We estimated the Bayes error of balanced partitions of Gaussian space (half-space, ball, slab, XOR, stripes) for $d\in\{1,2,8,32\}$ and $\tau\in\{0.05,0.1,0.2,0.3,0.5\}$. For each of $15{,}000$ draws of $Y$, 200 posterior samples chose the decision and 200 others scored it. The floor was computed by numerical integration. We checked Proposition~\ref{prop:switch} with $10^6$ simulated transitions in $d=8$ for four balanced regimes and $\rho\in\{0.9,0.95,0.99\}$.
+
+\subsection{Three synthetic worlds}
+\paragraph{World A (state fills the space).} The state is in $\R^4$. The first coordinate is $\pm1$ plus Gaussian noise of standard deviation $1/3$; the underlying mixture sign is the mode, and it flips when the binary action says so (probability $0.2$ per step). The other coordinates are standard normal. All continuous parts follow autoregressive dynamics with coefficient $0.95$. Observations are $64$-dimensional, from a fixed random two-layer map with $\tanh$ plus noise of scale $0.01$. Here $p=\tfrac12$.
+\paragraph{World B (unilateral contact).} A pusher at $x$ and a block at $y\ge x$ move on a line. The action moves the pusher by up to $0.12$, and the block moves only when pushed. The mode is contact, $y-x<10^{-6}$. An observation concatenates two $32$-pixel one-dimensional images, one per object, with a binary touch signal, plus noise of scale $0.02$. Contact occurred in $28\%$ of test frames. The probe measures retention of this cue. Appendix~\ref{app:touch} tests the same task without the cue.
+\paragraph{World C (chaotic regime switching).} The Lorenz-63 system \citep{lorenz1963} with standard parameters, a common DSR benchmark, was integrated with a fourth-order Runge--Kutta scheme (step $0.005$) and sampled every $0.05$ time units. States were standardized and observed through a fixed random two-layer map to $64$ dimensions with noise of scale $0.01$. There is no action. The mode is the lobe, the sign of the first coordinate, and $p\approx\tfrac12$. The two lobes are regimes of one chaotic attractor, not separate basins.
+
+\subsection{Models and training}
+The encoder is a multilayer perceptron with two hidden layers of $128$ units and output dimension $d\in\{4,16\}$. The predictor is a residual network of the same size acting on the latent and the action. The loss is the one-step latent prediction error plus $\lambda$ times a regularizer. No stop-gradient or target network was used. We compared:
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{SIGReg}: the Epps--Pulley-type distance between characteristic functions on $64$ fresh random projections per step, with a Gaussian weight and $10$ quadrature nodes on $[0.25,4]$, multiplied by the batch size and divided by $100$;
+\item \textbf{VICReg}: the variance hinge plus $0.04$ times the covariance penalty, $\lambda=1$;
+\item \textbf{Mode-wise SIGReg}: SIGReg applied within each mode after subtracting fixed centres $\pm0.9$ on the first axis, with total variance one. It uses true mode labels, so it is an oracle comparison.
+\end{itemize}
+We used AdamW for $3{,}000$ steps with batch size $512$, a one-cycle learning rate with maximum $2\times10^{-3}$, and $20{,}000$ training episodes. Our values of $\lambda$ depend on the scaling above and are not comparable with those of other implementations. Each configuration was run with five seeds, giving $60$ models per world.
+
+World~C used $2{,}000$ training trajectories of $100$ steps, batch size $256$ and no action input. We compared VICReg with SIGReg at $\lambda\in\{1,10\}$, each trained with the usual one-step loss or with a ten-step loss: the predictor is applied to its own output ten times, and the errors to the encoded targets are averaged. This is plain unrolling with gradient clipping, not the sparse or generalized teacher forcing used in DSR.
+
+\subsection{Evaluation}
+\paragraph{Mode error under injected noise.} We scaled $\tau$ by the root-mean-square latent standard deviation, added isotropic Gaussian noise to held-out latents, and trained a small neural probe on the noisy latents to predict the mode. Population probe risk bounds Bayes risk from above, but the error on a finite test set is subject to sampling variation across episodes. World~A used $8{,}000$ training and $8{,}000$ test latents, one per episode. World~B used $40{,}000$ of each, from $4{,}000$ separate episodes. Writing $s^2$ for the mean coordinate variance, adding $s\tau\xi$ to $h$ is equivalent to observing $h/s+\tau\xi$ up to an invertible scaling. The standard Gaussian reference thus applies to $h/s$. This scalar normalization leaves covariance anisotropy intact. We estimated $s$ on probe-training latents in B and the pooled probe sample in A and C. These estimates are plug-in scales.
+\paragraph{TV estimate.} For each seed we maximize the estimate in \eqref{eq:cert} over six positive noise levels. Selection can inflate this value. It is a point estimate, not a statistical confidence bound.
+\paragraph{Projection distance.} We computed the discrete TV distance between projected samples and normal probabilities on the same 60 bins over $[-4,4]$, folding tails into the outer bins and standardizing each projection separately, averaged over $40$ (World~A) or $20$ (World~B) projections.
+\paragraph{Roll-outs and planning (World B).} We rolled the predictor forward nine steps with known actions and trained a probe for true contact on the predicted latents. For planning, we used the cross-entropy method with $256$ candidates, five iterations, an eight-step horizon and three replanning rounds. The goal was a block position $0.3$--$0.6$ away with the pusher in contact, encoded as a goal observation. Success means a final block error below $0.1$, over $200$ tasks per model. The nine-step residual can depend on state, action and previous errors. Its normalized RMS is descriptive. Substituting this RMS for $\tau$ in Theorem~\ref{thm:floor} would require additional assumptions about the error law and independence.
+
+\paragraph{Long-term behaviour (World C).} Following DSR practice, we encoded $20$ held-out initial states, ran each predictor freely for $5{,}000$ steps with latent coordinates clipped to $[-50,50]$ after each step, and mapped the latents to the Lorenz state with a separately trained decoder. $D_{\mathrm{stsp}}$ is the Kullback--Leibler divergence from the true to the generated state distribution on a $20^3$ grid with additive smoothing of $0.01$ counts. $D_H$ is the Hellinger distance between smoothed power spectra, averaged over coordinates. Two independent sets of true trajectories gave the reference values $D_{\mathrm{stsp}}=0.011$ and $D_H=0.023$. We also report the rate of lobe switches per step, $0.029$ in the true system.
+
+Unless otherwise stated, the original sweep reports means $\pm$ sample SD over five seeds. Section~\ref{sec:extension} extends selected contrasts to 20 seeds. For exploratory contrasts (Table~\ref{tab:paired}), we match seed indices and resample the five paired differences, enumerating all $5^5$ ordered draws with replacement. The interval endpoints are the empirical 2.5th and 97.5th percentiles (inverse CDF). Matching in A preserves simulated data across dimensions, while network initializations differ. In C the training trajectories are shared across seeds. Intervals describe seed variation conditional on this design. Coverage can be poor at five seeds. We also report unadjusted two-sided exact sign tests for the null of equally likely signs of nonzero paired differences under independent seed draws. Their smallest possible $p$ here is $2/32=0.0625$.
+
+We checked the decoding and switching bounds by Monte Carlo simulation (Section~5.1).
+
+
+\section{Results}
+\subsection{The bound holds and is tight for half-spaces}
+In all $95$ combinations of partition, dimension and noise, the estimated error was at or above the floor up to Monte Carlo error; the largest shortfall was $0.0018$ and occurred for a half-space, where theory predicts equality. Half-spaces deviated from the floor by $0.0007$ on average. Other partitions were clearly worse (Figure~\ref{fig:theory}b). Simulated switching rates also matched Proposition~\ref{prop:switch}: at $\rho=0.95$ the bound is $0.101$, and the rates were $0.101$ for a half-space, $0.143$ for a ball, $0.161$ for a slab and $0.181$ for XOR.
+
+\subsection{With no surplus dimensions, stronger regularization approaches the floor}
+In World~A with $d=4$, the state and the latent have the same dimension. Models trained with SIGReg at $\lambda\ge1$ decoded the mode almost perfectly without noise. With noise they separated in the order the theory suggests. At $\tau=0.5$, the error was $0.006$ for VICReg and $0.048$, $0.090$ and $0.110$ for SIGReg with $\lambda=1$, $10$ and $100$, against a floor of $0.148$. At $\tau=1$ and $\lambda=100$ it was $0.249$, essentially the floor of $0.250$. All models that retained the mode had positive mean TV bound estimates (Table~\ref{tab:A}), subject to sampling error.
+
+\subsection{Lower noisy probe error with sixteen latent dimensions}
+With $d=16$ the same regularizer left the mode much better protected. At $\tau=0.5$ and $\lambda=100$ the error was $0.020$, about one seventh of the floor. The latents used nearly all dimensions (participation ratio $15.7$ of $16$), and their random projections differed from a normal law by only $0.061$ in total variation, compared with $0.037$ for $d=4$. These projection averages do not establish a jointly standard Gaussian law. Neither the probe nor the projection statistic alone distinguishes covariance anisotropy from higher-order deviations.
+
+\paragraph{Where is the mode encoded?} We retrained the five $d=16$, $\lambda=100$ SIGReg models. Each reproduced its original full-space test error at $\tau=0.5$. On the first 8,000 clean probe inputs we fitted principal axes $v_j$ and the unit vector $u$ along the difference in class means. The largest squared alignment $(u^\top v_j)^2$ occurred at ranks 14, 16, 16, 16 and 15 by seed, with variance ranked from highest to lowest. Individual axes may rotate when eigenvalues are close. This statistic describes only the linear mean contrast.
+
+We projected the same noisy inputs either onto $u$ or onto its orthogonal complement and refitted a neural probe for each representation. Dropping $u$ increased mean test error from $1.985\%$ to $2.445\%$. Dropping a uniform random direction gave $2.235\%$ on average. Using $u$ alone gave $21.72\%$. Thus a large class-mean contrast along low-variance axes coexists with substantial decodable information outside that contrast. The last three PCs together accounted for $58.4$--$85.2\%$ of squared alignment (Figure~\ref{fig:axes}). Removing their span raised error to $3.76\%$, compared with $2.58\%$ after removing the first three PCs. Retaining only the last three yielded $20.09\%$ error, versus $34.06\%$ for the first three alone. Thus the low-variance subspace carries useful signal but is insufficient to reproduce full-space performance. These post hoc projections test a fixed encoder. The projected probes compare retained information and are not tests of the full-space Gaussian bound.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/fig5.pdf}
+\caption{World A at $d=16$, $\lambda=100$. (a) Squared alignment with the mean contrast, separately for each seed. (b) Test errors on 8,000 held-out inputs. Circles show seeds and diamonds show means. Each random control averages eight single-direction removals per seed. PC subsets use clean training PCA. Dropped directions are projected out in the original coordinates. All probes were refitted after projection.}\label{fig:axes}
+\end{figure}
+
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{figures/fig2.pdf}
+\caption{World A: mode error under injected latent noise. Bands show one standard deviation over five seeds. Left: with $d$ equal to the state dimension, stronger SIGReg moves the error towards the floor. Right: with surplus dimensions the error stays far below it.}\label{fig:worldA}\end{figure}
+
+\begin{table}[t]\centering\small
+\caption{World A. Probe errors at three noise levels and an estimate of the lower bound on total variation (TV) from the standard Gaussian. The floors are $0$, $0.148$ and $0.250$. An entry of \emph{none} means that the mean of the per-seed estimates was nonpositive.}\label{tab:A}
+\begin{tabular}{clccccc}\toprule
+$d$&Regularizer&$\lambda$&$\tau=0$&$\tau=0.5$&$\tau=1$&TV est.\\\midrule
+4 & Mode-wise SIGReg & $1$ & $0.002 \pm 0.001$ & $0.072 \pm 0.003$ & $0.188 \pm 0.003$ & $0.038 \pm 0.001$ \\
+4 & SIGReg & $0.1$ & $0.497 \pm 0.004$ & $0.499 \pm 0.005$ & $0.498 \pm 0.003$ & none \\
+4 & SIGReg & $1$ & $0.002 \pm 0.001$ & $0.048 \pm 0.001$ & $0.180 \pm 0.004$ & $0.050 \pm 0.001$ \\
+4 & SIGReg & $10$ & $0.002 \pm 0.001$ & $0.090 \pm 0.007$ & $0.215 \pm 0.008$ & $0.029 \pm 0.003$ \\
+4 & SIGReg & $100$ & $0.002 \pm 0.000$ & $0.110 \pm 0.006$ & $0.249 \pm 0.005$ & $0.027 \pm 0.002$ \\
+4 & VICReg & $1$ & $0.002 \pm 0.001$ & $0.006 \pm 0.001$ & $0.087 \pm 0.005$ & $0.082 \pm 0.003$ \\
+\midrule
+16 & Mode-wise SIGReg & $1$ & $0.003 \pm 0.001$ & $0.116 \pm 0.016$ & $0.238 \pm 0.007$ & $0.016 \pm 0.008$ \\
+16 & SIGReg & $0.1$ & $0.464 \pm 0.053$ & $0.497 \pm 0.008$ & $0.499 \pm 0.006$ & none \\
+16 & SIGReg & $1$ & $0.002 \pm 0.001$ & $0.007 \pm 0.001$ & $0.059 \pm 0.003$ & $0.095 \pm 0.001$ \\
+16 & SIGReg & $10$ & $0.003 \pm 0.001$ & $0.016 \pm 0.002$ & $0.099 \pm 0.006$ & $0.075 \pm 0.003$ \\
+16 & SIGReg & $100$ & $0.002 \pm 0.000$ & $0.020 \pm 0.003$ & $0.119 \pm 0.003$ & $0.065 \pm 0.001$ \\
+16 & VICReg & $1$ & $0.002 \pm 0.001$ & $0.002 \pm 0.000$ & $0.024 \pm 0.001$ & $0.113 \pm 0.001$ \\
+\bottomrule\end{tabular}\end{table}
+
+\subsection{Weak regularization can drop the mode altogether}
+With $\lambda=0.1$, SIGReg models in World~A gave little evidence of mode retention with this probe: their error was near chance ($0.497$ for $d=4$ and $0.464$ for $d=16$) even without noise, and the latents occupied about three dimensions. This is a separate failure from the one described by the theory. The mode was the only state variable whose prediction required combining the latent with the action, which may explain why it was dropped, but we did not test that explanation. The training loss gives no warning: the one-step prediction error of these models was lower on average than that of the more strongly regularized SIGReg models, which did encode the mode.
+
+\subsection{Contact decoding improves with an explicit touch signal}
+World~B supplies a noisy touch signal directly. The probe therefore tests whether the latent retains this information under perturbation. Increasing $\lambda$ \emph{lowered} the noisy contact error (Figure~\ref{fig:worldB}, Table~\ref{tab:B}). At $\tau=0.5$ and $d=16$ it fell from $0.099$ to $0.057$ to $0.009$ for $\lambda=0.1$, $1$ and $10$, against a floor of $0.123$. VICReg gave $0.128$. For $d=4$ the error at this noise level also fell with $\lambda$ ($0.177$, $0.167$, $0.106$), but only the strongest of these three settings fell below the reference.
+
+After nine predicted steps, SIGReg models had lower contact error than VICReg in both dimensions. The oracle mode-wise regularizer was better than plain SIGReg for $d=4$ but not clearly better for $d=16$. Contact decoding did not track planning success. The configuration with the highest mean noisy contact error, VICReg with $d=4$, had the highest success rate ($0.93$), while SIGReg with $d=16$ and $\lambda=1$ reached $0.85$. Success varied widely between seeds.
+
+\paragraph{What counts as success?} In Table~\ref{tab:B}, VICReg at $d=4$ reaches $0.93$ success despite a noisy contact error of $0.209$. The goal image encodes touch, but the cross-entropy method ranks candidate sequences by squared terminal latent distance to the goal. Scoring checks only $|y_{\rm final}-y_{\rm goal}|<0.1$. A pusher can withdraw after placing the block and still succeed. The planner also reobserves the state between rounds and receives no injected latent noise. A model could preserve position well enough for this score while poorly retaining touch. A separate terminal-contact requirement would test this explanation. The binary decision cost assumed in Corollary~\ref{cor:noise} is absent here.
+
+\paragraph{Paired touch ablation.} At $d=16$ and $\tau=0.5$, changing the SIGReg weight from 1 to 10 reduced contact error from $0.0571$ to $0.0087$ with touch in all five pairs. When touch was masked in training and evaluation, mean error changed from $0.1007$ to $0.1043$ (four increases). This comparison does not isolate training from test-time access. Appendix~\ref{app:touch} reports the individual runs.
+
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{figures/fig3.pdf}
+\caption{World B: contact error under injected latent noise. Stronger SIGReg improves robustness in this setting with an explicit touch channel. See Appendix~\ref{app:touch} for the ablation.}\label{fig:worldB}\end{figure}
+
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{3.1pt}\renewcommand{\arraystretch}{1.14}
+\caption{World B. Probe error without noise and at $\tau=0.5$ (floor $0.123$), estimated TV bound, relative RMS latent error and contact error after nine open-loop steps, and position-based planning success. MW denotes mode-wise SIGReg.}\label{tab:B}
+\begin{tabular}{clccccccc}\toprule
+&&&\multicolumn{2}{c}{Contact error}&&\multicolumn{2}{c}{Nine-step roll-out}&\\\cmidrule(lr){4-5}\cmidrule(lr){7-8}
+$d$&Regularizer&$\lambda$&$\tau=0$&$\tau=0.5$&TV est.&RMS&Contact&Success\\\midrule
+4 & MW & $0.1$ & $0.013 \pm 0.002$ & $0.102 \pm 0.005$ & $0.010 \pm 0.002$ & $0.09 \pm 0.01$ & $0.032 \pm 0.005$ & $0.90 \pm 0.11$ \\
+4 & MW & $1$ & $0.002 \pm 0.005$ & $0.070 \pm 0.005$ & $0.026 \pm 0.002$ & $0.20 \pm 0.03$ & $0.029 \pm 0.003$ & $0.67 \pm 0.14$ \\
+4 & SIGReg & $0.1$ & $0.034 \pm 0.005$ & $0.177 \pm 0.006$ & none & $0.05 \pm 0.00$ & $0.045 \pm 0.008$ & $0.75 \pm 0.09$ \\
+4 & SIGReg & $1$ & $0.011 \pm 0.010$ & $0.167 \pm 0.019$ & none & $0.13 \pm 0.02$ & $0.039 \pm 0.016$ & $0.66 \pm 0.13$ \\
+4 & SIGReg & $10$ & $0.000 \pm 0.000$ & $0.106 \pm 0.015$ & $0.020 \pm 0.003$ & $0.28 \pm 0.05$ & $0.038 \pm 0.006$ & $0.56 \pm 0.14$ \\
+4 & VICReg & $1$ & $0.095 \pm 0.019$ & $0.209 \pm 0.007$ & none & $0.05 \pm 0.00$ & $0.093 \pm 0.019$ & $0.93 \pm 0.05$ \\
+\midrule
+16 & MW & $0.1$ & $0.010 \pm 0.004$ & $0.108 \pm 0.007$ & $0.016 \pm 0.002$ & $0.08 \pm 0.00$ & $0.036 \pm 0.006$ & $0.69 \pm 0.12$ \\
+16 & MW & $1$ & $0.001 \pm 0.002$ & $0.070 \pm 0.004$ & $0.026 \pm 0.002$ & $0.16 \pm 0.02$ & $0.026 \pm 0.006$ & $0.60 \pm 0.12$ \\
+16 & SIGReg & $0.1$ & $0.013 \pm 0.003$ & $0.099 \pm 0.003$ & $0.021 \pm 0.002$ & $0.08 \pm 0.00$ & $0.032 \pm 0.005$ & $0.79 \pm 0.04$ \\
+16 & SIGReg & $1$ & $0.000 \pm 0.000$ & $0.057 \pm 0.005$ & $0.035 \pm 0.003$ & $0.18 \pm 0.01$ & $0.025 \pm 0.003$ & $0.85 \pm 0.07$ \\
+16 & SIGReg & $10$ & $0.000 \pm 0.000$ & $0.009 \pm 0.003$ & $0.058 \pm 0.003$ & $0.40 \pm 0.04$ & $0.030 \pm 0.003$ & $0.78 \pm 0.09$ \\
+16 & VICReg & $1$ & $0.019 \pm 0.008$ & $0.128 \pm 0.006$ & $0.012 \pm 0.002$ & $0.09 \pm 0.01$ & $0.038 \pm 0.005$ & $0.73 \pm 0.05$ \\
+\bottomrule\end{tabular}\end{table}
+
+\subsection{Low one-step error can hide a lost attractor}\label{sec:lorenz}
+In World~C, all models encoded the lobe, and with $d=16$ the lobe error at $\tau=0.5$ was near $0.02$ against a floor of $0.147$, for both training horizons. By the usual criteria the one-step models looked best, with the smallest one-step error for every regularizer and dimension (Table~\ref{tab:C}). Run freely, they lost the system. For $d=16$, $D_{\mathrm{stsp}}$ was between $4.2$ and $4.7$, and the average switching rate was between $0.000$ and $0.007$ instead of $0.029$.
+
+Ten-step training changed this (Figure~\ref{fig:lorenz}). For $d=16$, $D_{\mathrm{stsp}}$ fell to $0.03$--$0.08$ and $D_H$ to $0.026$--$0.035$, close to the reference, and the switching rate was $0.029$--$0.031$ against a true rate of $0.029$. This held for VICReg and for both SIGReg strengths. Strong SIGReg ($\lambda=10$) gave somewhat larger $D_{\mathrm{stsp}}$ than VICReg in both dimensions, but this difference was small beside that between horizons. For $d=4$ one of five SIGReg models with $\lambda=1$ still failed ($D_{\mathrm{stsp}}=0.79$), which explains the large spread.
+
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{figures/fig4.pdf}
+\caption{World C (Lorenz-63): long-term reconstruction quality against one-step error, one marker per model. Circles: $d=4$; triangles: $d=16$. Open markers: one-step training; filled: ten-step training. Dotted lines: true system against itself. Smaller one-step error does not mean a better attractor.}\label{fig:lorenz}\end{figure}
+
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{2.6pt}
+\caption{World C. Horizon $H$ of the training loss, one-step latent error relative to the latent scale, long-term measures of free-running models, and lobe error at $\tau=0.5$ (floor $0.147$). The true switching rate is $0.029$.}\label{tab:C}
+\begin{tabular}{cclcccccc}\toprule
+$H$&$d$&Regularizer&$\lambda$&One-step&$D_{\mathrm{stsp}}$&$D_H$&Switch rate&Lobe error\\\midrule
+1 & 4 & SIGReg & $1$ & $0.025 \pm 0.001$ & $1.25 \pm 0.90$ & $0.422 \pm 0.248$ & $0.024 \pm 0.027$ & $0.087 \pm 0.003$ \\
+1 & 4 & SIGReg & $10$ & $0.046 \pm 0.004$ & $1.12 \pm 1.34$ & $0.313 \pm 0.209$ & $0.036 \pm 0.025$ & $0.101 \pm 0.008$ \\
+1 & 4 & VICReg & $1$ & $0.011 \pm 0.000$ & $2.75 \pm 1.36$ & $0.678 \pm 0.121$ & $0.004 \pm 0.008$ & $0.080 \pm 0.007$ \\
+1 & 16 & SIGReg & $1$ & $0.029 \pm 0.002$ & $4.17 \pm 0.47$ & $0.665 \pm 0.048$ & $0.000 \pm 0.000$ & $0.019 \pm 0.001$ \\
+1 & 16 & SIGReg & $10$ & $0.049 \pm 0.003$ & $4.55 \pm 0.31$ & $0.654 \pm 0.093$ & $0.007 \pm 0.009$ & $0.021 \pm 0.002$ \\
+1 & 16 & VICReg & $1$ & $0.024 \pm 0.002$ & $4.74 \pm 0.28$ & $0.643 \pm 0.041$ & $0.001 \pm 0.002$ & $0.022 \pm 0.002$ \\
+\midrule
+10 & 4 & SIGReg & $1$ & $0.028 \pm 0.002$ & $0.18 \pm 0.34$ & $0.046 \pm 0.040$ & $0.025 \pm 0.007$ & $0.061 \pm 0.004$ \\
+10 & 4 & SIGReg & $10$ & $0.065 \pm 0.007$ & $0.24 \pm 0.07$ & $0.071 \pm 0.014$ & $0.032 \pm 0.005$ & $0.079 \pm 0.003$ \\
+10 & 4 & VICReg & $1$ & $0.015 \pm 0.001$ & $0.06 \pm 0.02$ & $0.031 \pm 0.004$ & $0.029 \pm 0.000$ & $0.075 \pm 0.007$ \\
+10 & 16 & SIGReg & $1$ & $0.034 \pm 0.000$ & $0.04 \pm 0.01$ & $0.026 \pm 0.003$ & $0.029 \pm 0.000$ & $0.021 \pm 0.002$ \\
+10 & 16 & SIGReg & $10$ & $0.081 \pm 0.004$ & $0.08 \pm 0.02$ & $0.035 \pm 0.007$ & $0.031 \pm 0.002$ & $0.019 \pm 0.002$ \\
+10 & 16 & VICReg & $1$ & $0.030 \pm 0.001$ & $0.03 \pm 0.01$ & $0.029 \pm 0.008$ & $0.029 \pm 0.001$ & $0.024 \pm 0.003$ \\
+\bottomrule\end{tabular}\end{table}
+
+\subsection{How consistent are the paired changes?}
+All five seed pairs favoured the larger dimension at the strongest SIGReg setting in A. In C, the two reconstruction metrics improved for every seed after averaging the three configurations within seed. The small number of seeds limits inference even when the sign is consistent. Table~\ref{tab:paired} reports exploratory contrasts selected after inspecting the main results.
+
+\begin{table}[htbp]\centering\small
+\caption{Paired mean changes and 95\% percentile bootstrap intervals. Negative changes favour the second condition. A and B use probe error at $\tau=0.5$. A compares $d=16$ minus $4$. B compares weight $10$ minus $1$ at $d=16$ in the paired reruns. C compares $H=10$ minus $1$, averaging SIGReg at weights 1 and 10 and VICReg at weight 1 equally within each seed. The final column gives exact two-sided sign-test values.}\label{tab:paired}
+\begin{tabular}{llrrr}\toprule
+World & Setting & Change & 95\% interval & $p$\\\midrule
+A & SIGReg, $\lambda=1$ & $-0.0411$ & $[-0.0425,-0.0390]$ & 0.0625\\
+A & SIGReg, $\lambda=10$ & $-0.0742$ & $[-0.0791,-0.0688]$ & 0.0625\\
+A & SIGReg, $\lambda=100$ & $-0.0905$ & $[-0.0943,-0.0862]$ & 0.0625\\
+B & Touch on & $-0.0484$ & $[-0.0524,-0.0449]$ & 0.0625\\
+B & Touch masked & $+0.0036$ & $[-0.0011,+0.0071]$ & 0.3750\\
+C & $D_{\mathrm{stsp}}$, $d=4$ & $-1.552$ & $[-1.747,-1.322]$ & 0.0625\\
+C & $D_H$, $d=4$ & $-0.422$ & $[-0.489,-0.354]$ & 0.0625\\
+C & $D_{\mathrm{stsp}}$, $d=16$ & $-4.436$ & $[-4.666,-4.179]$ & 0.0625\\
+C & $D_H$, $d=16$ & $-0.624$ & $[-0.650,-0.593]$ & 0.0625\\
+\bottomrule\end{tabular}
+\end{table}
+
+\subsection{Training interventions on Lorenz-63}
+
+We trained 25 models for this follow-up at $d=16$ and SIGReg weight 1. Five conditions share the same five seed indices. This includes fresh fits for the two original horizons. The archived scores did not reproduce exactly, so we use only these new fits for the contrasts below. The original 180-model summaries remain unchanged. Each control uses the original ten-step batches, initialization by seed, regularization on encoded endpoints $z_0,z_{10}$, ten equally weighted losses, and 3,000 optimizer updates. All start from $z_0$. For transitions $k=1,\ldots,10$, let $\hat z_k=F_\theta(x_{k-1})$ and compare it to $z_k$ by squared error. For $k>1$ we vary the input as follows:
+\[
+x_{k-1}=
+\begin{cases}
+ z_{k-1} & \text{observed},\\
+ \operatorname{sg}(z_{k-1}) & \text{observed, cut},\\
+ \operatorname{sg}(\hat z_{k-1}) & \text{predicted, cut},\\
+ \hat z_{k-1} & \text{predicted, full}.
+\end{cases}
+\]
+Here $\operatorname{sg}$ is the identity in the forward pass with zero derivative. Every target $z_k$ retains its gradient. The observed inputs include observation noise. In the two cut conditions, only the source of the later predictor inputs changes. Among predicted-input conditions, only the gradient path across transitions changes. At identical weights the predicted-input arms produce identical forward values. Their fitted weights and visited states can subsequently diverge. The original one-step baseline differs in window length, target count and regularization endpoints, so it serves as a reference only.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/mechanism.pdf}
+\caption{Lorenz-63 training controls at $d=16$ and SIGReg weight 1. Circles show five seeds, lines show their range, and diamonds show means. Horizontal axes use logarithmic scales. Lower is better. Each ten-step condition uses the same loss weights and endpoint regularization.}\label{fig:mechanism}
+\end{figure}
+
+\paragraph{What helped?}
+Figure~\ref{fig:mechanism} shows that supervision at ten observed transitions alone did not recover the state distribution. Mean $D_{\mathrm{stsp}}$ was $4.041$ for one step and $4.324$ for ten observed inputs, although mean spectral distance improved from $0.724$ to $0.556$. In the cut conditions, replacing observed inputs with predictions reduced mean $D_{\mathrm{stsp}}$ from $4.631$ to $0.386$ and $D_H$ from $0.745$ to $0.088$. Restoring gradients through predicted inputs reduced them further to $0.051$ and $0.031$. The corresponding mean switching rates were $0.0021$, $0.0331$ and $0.0289$, against a reference rate of $0.029$. Both conditional comparisons favoured the intervention in every pair on both distance metrics (Table~\ref{tab:mechanism}, unadjusted two-sided sign tests $p=0.0625$ each).
+
+The larger absolute change in both distances occurred when training used self-generated inputs under a gradient cut. Backpropagation through time provided an additional gain conditional on using these inputs. These are conditional effects of training interventions. Their magnitudes depend on metric scale and comparison order, so we do not assign percentages of the total improvement to each. Training on model-generated states might mitigate distribution shift, but it also changes prediction difficulty and the errors seen by the optimizer. We did not measure a mediation effect through distribution shift.
+\begin{table}[htbp]\centering\small
+\caption{Exploratory paired comparisons for Figure~\ref{fig:mechanism}. Contrasts are predicted full minus predicted cut, and predicted cut minus observed cut, with 95\% paired percentile intervals as in Section~4.4. A negative change indicates improvement. Each contrast uses five seeds.}\label{tab:mechanism}
+\begin{tabular}{llrrr}\toprule
+Intervention & Metric & Change & 95\% interval & Lower pairs\\\midrule
+Enable temporal gradients & $D_{\mathrm{stsp}}$ & $-0.335$ & $[-0.376,-0.276]$ & 5/5\\
+Enable temporal gradients & $D_H$ & $-0.057$ & $[-0.097,-0.031]$ & 5/5\\
+Predicted inputs (cut) & $D_{\mathrm{stsp}}$ & $-4.245$ & $[-4.483,-3.950]$ & 5/5\\
+Predicted inputs (cut) & $D_H$ & $-0.657$ & $[-0.708,-0.611]$ & 5/5\\
+\bottomrule\end{tabular}\end{table}
+
+\input{extension}
+\input{scale}
+\input{boundary_results}
+\section{Discussion}
+\paragraph{Target versus trained encoder.} In Figure~\ref{fig:axes}, removing the three lowest-variance PCs leaves error below $4\%$ on average. The mean contrast alone understates how well a nonlinear probe can recover the mode. The bound is independent of dimension under the stipulated law. Increasing dimension also changes the distributions a trained model can represent. Our projection example isolates one mechanism for a weak regularization signal. It does not identify the training mechanism in World~A. The distinction matters when interpreting the limited sensitivity of SIGReg discussed by \citet{das2026lejepa}.
+
+\paragraph{JEPA world models as reconstructed dynamical systems.} Three properties need to be kept apart: whether a regime is encoded, whether it survives noise, and whether the model visits regimes as the real system does. The noise floor concerns the second. World~C shows that the first two can hold while the third fails, and that a one-step loss does not reveal it. This supports, for latent predictive models, the argument of \citet{durstewitz2026position} that long-term statistics should be evaluated in addition to short-term error, and that the training procedure matters more than is often assumed. We suggest reporting $D_{\mathrm{stsp}}$, $D_H$ and regime-switching rates for JEPA world models meant for long roll-outs. Our observed-input control uses a reset at every step. Intermediate reset intervals remain untested.
+
+\paragraph{Practical reading.} Four suggestions follow, with the caution that they rest on small synthetic experiments. First, vary the latent dimension when evaluating robustness. In World~A the larger representation retained the mode better under noise. Second, compare random projections with a noisy mode probe. The resulting estimates of the TV bound are exploratory. Third, check that the mode is encoded at all, since weak regularization removed it without raising the prediction loss. Fourth, run the model freely for a long time before trusting it, since one-step error was misleading.
+
+\paragraph{Relation to earlier reports.} Our contact result differs from the finding of ContactWorld that variance--covariance regularization is better \citep{zhang2026contactworld}. The settings differ in almost every respect, including sensors, scale, architecture and metric (they measured planning success), and our own planning results at $d=4$ also favoured VICReg. We therefore do not regard the two as contradictory. The weak link between contact decoding and planning agrees with \citet{tang2026beyond}, who found that Gaussian match did not predict control.
+
+\paragraph{Limitations.} (i) The four environments are simulations with low-dimensional dynamics. World D adds rendered images but no physical camera, large-scale LeWorldModel or real robot. The five initializations share episodes. We examined two training durations and extended the weight grid from three to five values after seeing the first validation results. Reusing the validation episodes may bias the selected estimates. The study establishes neither convergence nor optimal tuning. (ii) The theorem assumes noise that is Gaussian and independent of the latent. Prediction errors may be state-dependent, anisotropic or non-Gaussian. Our residual comparison covers a single setting and horizon. It cannot isolate the role of each dependence or establish a universal correction to the bound. (iii) The TV estimates use finite test sets and a maximum over noise levels. Small positive values may reflect sampling error. (iv) The touch ablation covers two SIGReg strengths at one dimension in a synthetic task. (v) Regularization strengths were chosen on a coarse grid, VICReg was tested only at weight 1 in Worlds A--C, and only selected contrasts extend beyond five seeds. (vi) Our SIGReg is a compact reimplementation rather than the reference code. (vii) World~C is a single deterministic system without separate basins, so true multistability, noise-induced tipping and generalization to unseen basins remain untested. (viii) Proposition~\ref{prop:switch} covers only linear latent dynamics with symmetric transitions. The new training controls cover one configuration ($d=16$, SIGReg weight 1).
+
+\section{Conclusions}
+Under independent Gaussian readout noise, exact standard Gaussian latents obey a dimension-free decoding floor. Learned representations can fall below this benchmark. In the pushing task, increasing the SIGReg weight from 1 to 10 improved contact decoding with touch available at $d=16$. The masked comparison showed no corresponding gain. On Lorenz-63, accurate lobe classification did not guarantee realistic lobe switching. At $d=16$ and SIGReg weight 1, both self-generated training inputs and temporal gradients contributed to long-run accuracy. Matching the energy of the nine-step residual substantially understated contact error in World~B. In simulated RGB observations, the clean SIGReg probe improved on the constant prediction. In the initial three-weight search, noisy differences from the constant baseline remained uncertain. The extended search selected weight 30 for SIGReg and 10 for VICReg. On fresh episodes the data were compatible with small gains or losses relative to weight 10. A noisy probe, a planning score and a long roll-out measure different aspects of a world model.
+
+\section*{Version and data availability}
+An earlier version appeared as \emph{Does a Gaussian Latent Blur Contact? Noise Robustness of Discrete Modes in JEPA World Models} (\url{https://doi.org/10.5281/zenodo.25786044}). The second version (\url{https://doi.org/10.5281/zenodo.25829342}) introduced the representation diagnostics and training interventions. Version 3 (\url{https://doi.org/10.5281/zenodo.25830254}) added training seeds, residual controls and simulated RGB probes. Version 4 (\url{https://doi.org/10.5281/zenodo.25830807}) expanded the Push-T training budget. Version 5 adds two regularization weights and a fresh test set.
+
+
+All data are synthetic. The original training code and experimental results are available at \url{https://github.com/NeezaKatayama/jepa-noise-floor}. See commit \texttt{86d4083}. The accompanying archive includes the analysis scripts, training code and per-seed results.
+\section*{Funding}This research received no external funding.
+\section*{Conflicts of Interest}The author declares no conflicts of interest.
+
+\bibliographystyle{unsrtnat}\bibliography{refs}
+\appendix
+\section{Contact decoding without a touch signal}\label{app:touch}
+World B provides a binary touch signal alongside two one-dimensional images. A low probe error could therefore reflect how well the encoder preserves a sensor reading. To test whether the improvement with stronger SIGReg also occurs with images alone, we repeated the comparison with the touch channel set to zero during both training and evaluation.
+
+We trained each model from scratch with 16 latent dimensions, SIGReg weight 1 or 10, and seeds 0 through 4. Each pair shared the same initialization, trajectories, image noise and training schedule. Masking the last input after rendering kept the input dimension and random draws fixed. The ten masked runs supplement the 180 models in the main study. We also repeated the ten corresponding runs with touch enabled.
+
+We measured contact error at a latent noise scale of 0.5 using the probe in Section 4.4. Contact labels were used to train and evaluate the probe. The encoder received no contact labels through its loss. Each test set contained 40,000 frames from 4,000 episodes.
+\renewcommand{\thetable}{A\arabic{table}}
+\setcounter{table}{0}
+\begin{table}[htbp]\centering\small
+\caption{Contact error by seed. The last two columns report the mean and sample standard deviation across seeds.}
+\begin{tabular}{lrrrrrrrr}\toprule
+Touch & Weight & Seed 0 & Seed 1 & Seed 2 & Seed 3 & Seed 4 & Mean & SD\\\midrule
+On & 1 & 0.0617 & 0.0512 & 0.0597 & 0.0606 & 0.0521 & 0.0571 & 0.0050\\
+On & 10 & 0.0067 & 0.0090 & 0.0134 & 0.0093 & 0.0051 & 0.0087 & 0.0031\\
+Off & 1 & 0.1018 & 0.0992 & 0.0931 & 0.1030 & 0.1064 & 0.1007 & 0.0050\\
+Off & 10 & 0.1062 & 0.1044 & 0.0978 & 0.1118 & 0.1014 & 0.1043 & 0.0053\\
+\bottomrule\end{tabular}\end{table}
+
+With touch enabled, the stronger weight reduced error in all five pairs. With touch masked, error increased in four pairs and decreased in one. The mean error stayed near one in ten without the sensor. The improvement in Table~\ref{tab:B} therefore depends on the observation channels in this comparison. These five pairs do not establish a general effect of regularization on visual contact recognition.
+
+The experiment isolates access to the sensor during training and evaluation together. It does not separate their individual effects or measure planning performance. Eight control errors matched the original values exactly. Two differed by one frame each. The repository includes the script and all paired results.
+
+\section{Directional sensitivity of a finite projection loss}\label{app:projection}
+Consider a balanced sign $S$ and independent standard normal coordinates $G_2,\ldots,G_d$. The vector $h=(S,G_2,\ldots,G_d)$ has identity covariance. Its mode error under the sign rule is $\Phi(-1/\tau)$ at every dimension. For a uniform unit direction $u$, put $a=u_1^2$. Independence gives the projected characteristic function
+\[
+ \phi_a(t)=\cos(t\sqrt{a})\exp[-(1-a)t^2/2],
+ \qquad a\sim {\rm Beta}(1/2,(d-1)/2).
+\]
+The beta law follows by normalizing a standard Gaussian vector. For bounded $t$ and small $a$, the difference from $g(t)=\exp(-t^2/2)$ is $-g(t)a^2t^4/12+O(a^3)$. The squared discrepancy can therefore be small along typical directions, even with perfect clean mode recovery.
+
+Let $Q_J(a)$ be the trapezoidal integral of $g(t)|\phi_a(t)-g(t)|^2$ on $[0.25,4]$ with $J$ equally spaced nodes. This is the population analogue of our implementation before batch scaling. We integrate over $a$ with 128-point Gauss--Jacobi quadrature. For $K$ independent directions, the mean is $\mu_J=\E Q_J$ and the relative standard deviation is $\sqrt{\operatorname{Var}(Q_J)/K}/\mu_J$.
+
+\begin{center}\small
+\begin{tabular}{ccccc}\toprule
+ & & \multicolumn{3}{c}{Relative SD, $J=10$}\\
+$d$ & $\mu_{10}$ & $K=16$ & $K=64$ & $K=256$\\\midrule
+4 & $1.691\times10^{-3}$ & 0.815 & 0.408 & 0.204\\
+16 & $1.091\times10^{-5}$ & 2.342 & 1.171 & 0.585\\\bottomrule
+\end{tabular}\end{center}
+Increasing the frequency grid from 10 to 40 or 400 nodes changed the means by less than $0.02\%$. More projections reduce directional sampling variance while leaving the expected discrepancy unchanged. In this example, changing dimension reduces the expected signal by a factor of about 155. Training redraws directions at every step, so there is no fixed unsampled subspace implied by $K$. This calculation isolates projection sensitivity. It neither models finite batches nor measures how changing $K$ or $J$ affects a trained JEPA.
+\end{document}

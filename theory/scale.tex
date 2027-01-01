@@ -1,0 +1,8 @@
+\subsection{World D under larger training budgets}\label{sec:budgets}
+The first RGB experiment leaves open whether a short training run or a poorly chosen regularization weight suppressed useful contact information. We repeated the experiment with a factorial comparison of 140 versus 560 representation-training episodes and 600 versus 3,000 optimizer updates at weight 1. The larger pool contains the smaller pool. We saved the 600-update checkpoint of each longer run. The number of sampled transitions per optimizer update remained 64. We retained the simulator, collection policy, architecture, optimizer, probe and contact definition of the first experiment.
+
+For each regularizer and training size, five runs shared initialization indices across methods. Separate random streams for minibatch selection and SIGReg projections kept the two methods' minibatches aligned at each dataset size. At 560 episodes and 3,000 updates we trained two additional weights, 0.1 and 10, for each method. These comparisons required 40 representation fits in total. For each method we selected a single weight from $\{0.1,1,10\}$ by minimizing mean validation error over the five seeds at $\tau=0.5$. Both clean and noisy probes then used this selection.
+
+We excluded all earlier probe and test episodes. The new data split used 100 episodes to fit probes, 100 to choose weights and 200 to evaluate the fixed comparisons. The constant classifier used the majority label from the probe-fitting set. The short-run reference below was rerun on this common split. Direct differences from the earlier 800-interval evaluation confound training and evaluation changes.
+
+\input{budgetrows}
